@@ -54,10 +54,28 @@ const SRC_URL={
  arabicbible:id=>"https://audio.arabicbible.com/words.php?id="+id,
  tasbe7na:(id,title)=>"https://tasbe7na.com/songs/"+encodeURIComponent(title)
 };
+/* العربية فقط: عنوان عربي غالب، وكلمات عربية غالبة إن وُجدت.
+   كلمة لاتينية عابرة في عنوان عربي (Medley أو mp4 أو اسم فريق) لا تحذف الترنيمة. */
+function isArabicText(text){
+  const t=String(text||"");
+  if(/باللغة\s+(?:الانكليزية|الإنجليزية|الكلدانية)|باللهجة\s+التركية|تركية\s+مترجمة|\(كردي\)|[ەۆێڕڵ]/.test(t))return false;
+  let ar=0,lat=0;
+  for(const w of t.split(/\s+/)){
+    if(/[\u0621-\u064A\u066E-\u06D3]/.test(w))ar++;
+    else if(/[A-Za-z]/.test(w))lat++;
+  }
+  if(ar===0&&lat===0)return true;
+  return ar>0&&ar>=lat;
+}
+function isArabicHymn(h){
+  if(!h||!isArabicText(h.title))return false;
+  const lines=(h.lines||[]).map(l=>l&&l.text||"").join(" ");
+  return !lines.trim()||isArabicText(lines);
+}
 function buildLibrary(lib){
   if(!lib)return[];
   const cats=lib.cats||[],srcs=lib.srcs||[],singers=lib.singers||[];
-  return (lib.rows||[]).filter(r=>r&&r[2]&&!isExcluded(r[2])).map(r=>{
+  return (lib.rows||[]).filter(r=>r&&r[2]&&!isExcluded(r[2])&&isArabicText(r[2])).map(r=>{
     const src=srcs[r[0]]||"tasbe7na";
     const singerIdx=[...(r[4]>=0?[r[4]]:[]),...(Array.isArray(r[8])?r[8]:[])];
     const singerNames=[...new Set(singerIdx.map(i=>singers[i]).filter(Boolean))];
@@ -187,7 +205,7 @@ function hymnTokens(h){
   if(!h._kwTok)h._kwTok=tokenSet(normAr(h.keywords||""));
   if(!h._nnames)h._nnames=singerNamesOf(h).map(normAr);
   if(h._nkw===undefined)h._nkw=normAr(h.keywords||"");
-  if(h._excluded===undefined)h._excluded=isExcluded(h.title);
+  if(h._excluded===undefined)h._excluded=isExcluded(h.title)||!isArabicHymn(h);
   return h;
 }
 function searchHymns(list,q,cat,favIds,occasion,source){
@@ -197,7 +215,7 @@ function searchHymns(list,q,cat,favIds,occasion,source){
     (!occasion||occasion==="كل المناسبات"||h.occasion===occasion)&&
     (!source||source==="كل المصادر"||h.source===source)&&
     (!favIds||favIds.has(h.id))&&
-    !isExcluded(h.title)&&
+    !isExcluded(h.title)&&isArabicHymn(h)&&
     words.every(w=>searchText(h).includes(w)));
 }
 const SCREENS=["home","library","hymn","singer","verses","sources","add","backup"];
@@ -403,7 +421,7 @@ const OCCASION_FLOW={"اجتماع صلاة":{"صلاة وتكريس":1,"خلا�
  "عشاء الرب":{"تسبيح وعبادة":1,"خلاص ونعمة":2,"صلاة وتكريس":3,"شكر وحمد":4},
  "أسبوع الآلام":{"خلاص ونعمة":1,"صلاة وتكريس":2,"تسبيح وعبادة":3,"شكر وحمد":4}};
 if(typeof module!=="undefined"&&module.exports){
-  module.exports={pianoNotes,guitarShape,transposeChord,transposeKey,isExcluded,suggestOrder,medleyPairs,parseLyrics,hymnPlainText,keyDistance,normAr,searchHymns,SCREENS,STARTER,LIBRARY,ALL_SEED,SOURCES,VERSES,buildLibrary,categoryFor,suggestHymns,MEETING_OCCASIONS,MEETING_TOPICS,NAMED_SINGERS,singerNamesOf,TOPIC_WORDS,OCCASION_WORDS};
+  module.exports={pianoNotes,guitarShape,transposeChord,transposeKey,isExcluded,isArabicText,isArabicHymn,suggestOrder,medleyPairs,parseLyrics,hymnPlainText,keyDistance,normAr,searchHymns,SCREENS,STARTER,LIBRARY,ALL_SEED,SOURCES,VERSES,buildLibrary,categoryFor,suggestHymns,MEETING_OCCASIONS,MEETING_TOPICS,NAMED_SINGERS,singerNamesOf,TOPIC_WORDS,OCCASION_WORDS};
 }
 
 /* ===== واجهة ===== */
@@ -414,14 +432,14 @@ const store={
   set(k,v){try{localStorage.setItem("hymnapp:"+k,JSON.stringify(v));}catch(e){}}
 };
 let customHymns=(store.get("hymns",[])||[]).filter(h=>h&&h.id&&!/^(ps\d+|lib\d+|pwu\d+|(zam|pra|tar|cho|tas|ara|ann|alm)-)/.test(h.id)
-  &&!isExcluded(h.title)&&!(h.lines||[]).some(l=>isExcluded(l.text)));
+  &&!isExcluded(h.title)&&!(h.lines||[]).some(l=>isExcluded(l.text))&&isArabicHymn(h));
 let hymns=[...customHymns,...STARTER];
 function refreshHymns(){hymns=[...customHymns,...STARTER,...LIBRARY];}
 let libraryLoaded=false;
 async function loadLibrary(){
   for(let attempt=0;attempt<2&&!libraryLoaded;attempt++){
     try{
-      const res=await fetch("library.json?v=11",{cache:"no-cache"});
+      const res=await fetch("library.json?v=12",{cache:"no-cache"});
       if(!res.ok)throw new Error("library "+res.status);
       LIBRARY=buildLibrary(await res.json());libraryLoaded=true;refreshHymns();
       setlist=setlist.filter(id=>hymns.some(h=>h.id===id));
@@ -831,6 +849,10 @@ $("#addForm").addEventListener("submit",e=>{
     err.textContent="الكلمات فارغة — الصق كلمات الترنيمة مع كورداتها.";
     err.classList.remove("hidden");return;
   }
+  if(!isArabicText(title)||!isArabicText(lyrics)){
+    err.textContent="الموسوعة للترانيم العربية فقط — العنوان والكلمات يجب أن يكونا بالعربية، فلم تُحفظ.";
+    err.classList.remove("hidden");return;
+  }
   if(isExcluded(title)||isExcluded(lyrics)){
     err.textContent="هذه الترنيمة خارج نطاق الموسوعة الإنجيلية، فلم تُحفظ.";
     err.classList.remove("hidden");return;
@@ -896,11 +918,11 @@ $("#importFile").addEventListener("change",async e=>{
     const reserved=/^(ps\d+|lib\d+|pwu\d+|(zam|pra|tar|cho|tas|ara|ann|alm)-)/;
     (Array.isArray(data.hymns)?data.hymns:[]).forEach(raw=>{
       if(!raw||typeof raw!=="object"||!raw.id||!raw.title||reserved.test(String(raw.id))||
-         isExcluded(raw.title)||hymns.some(x=>x.id===raw.id)){skipped++;return;}
+         isExcluded(raw.title)||!isArabicText(raw.title)||hymns.some(x=>x.id===raw.id)){skipped++;return;}
       const lines=(Array.isArray(raw.lines)?raw.lines:[])
         .filter(l=>l&&typeof l.text==="string"&&l.text.trim()&&!isExcluded(l.text))
         .map(l=>({text:l.text,chords:(Array.isArray(l.chords)?l.chords:[]).filter(c=>typeof c==="string"&&/^[A-G](#|b)?[A-Za-z0-9]*(\/[A-G](#|b)?)?$/.test(c))}));
-      if(!lines.length){skipped++;return;}
+      if(!lines.length||!isArabicText(lines.map(l=>l.text).join(" "))){skipped++;return;}
       customHymns.push({id:String(raw.id),title:String(raw.title),
         category:VERSES[raw.category]?raw.category:"أخرى",
         key:/^[A-G](#|b)?m?$/.test(raw.key||"")?raw.key:"",
