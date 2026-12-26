@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
 <header class="topbar">
@@ -113,17 +113,20 @@
     <h3 class="step">١) مناسبة الترنيم وموضوعها</h3>
     <div class="searchbar">
       <label>مناسبة الترنيم
-        <select id="meetingOccasion" aria-label="مناسبة الترنيم"><option value="اجتماع عبادة" selected>اجتماع عبادة</option><option value="اجتماع صلاة">اجتماع صلاة</option><option value="انتعاشية">انتعاشية</option><option value="مؤتمر خدّام">مؤتمر خدّام</option><option value="مؤتمر شباب">مؤتمر شباب</option><option value="اجتماع أطفال">اجتماع أطفال</option><option value="عشاء الرب">عشاء الرب</option><option value="عرس">عرس</option><option value="جنازة">جنازة</option><option value="رأس السنة">رأس السنة</option><option value="عيد الميلاد">عيد الميلاد</option><option value="عيد القيامة">عيد القيامة</option></select>
+        <input id="meetingOccasion" list="occasionOptions" value="اجتماع عبادة" aria-label="مناسبة الترنيم" placeholder="ابحث أو اختر مناسبة…" autocomplete="off">
+        <datalist id="occasionOptions"><option value="اجتماع عبادة"></option><option value="اجتماع تسبيح"></option><option value="اجتماع صلاة"></option><option value="اجتماع دراسة كتاب"></option><option value="اجتماع شباب"></option><option value="اجتماع شبيبة"></option><option value="اجتماع إعدادي وثانوي"></option><option value="اجتماع سيدات"></option><option value="اجتماع رجال"></option><option value="اجتماع أسرة وعائلات"></option><option value="اجتماع أطفال"></option><option value="مدارس الأحد"></option><option value="انتعاشية"></option><option value="خلوة روحية"></option><option value="مؤتمر خدّام"></option><option value="مؤتمر شباب"></option><option value="مؤتمر سيدات"></option><option value="مؤتمر عائلات"></option><option value="مؤتمر عام"></option><option value="عشاء الرب"></option><option value="معمودية"></option><option value="عرس"></option><option value="خطوبة"></option><option value="جنازة"></option><option value="تعزية"></option><option value="رأس السنة"></option><option value="عيد الميلاد"></option><option value="أسبوع الآلام"></option><option value="عيد القيامة"></option><option value="عيد العنصرة"></option><option value="عيد الشكر"></option><option value="كرازة وإرسالية"></option><option value="تدشين ورسامة"></option><option value="مجموعة صغيرة واجتماع بيت"></option><option value="اجتماع كرازي"></option><option value="سهرة تسبيح"></option><option value="ليلة صلاة وصوم"></option><option value="تكريس أطفال"></option><option value="أحد الشعانين"></option><option value="صلاة من أجل البلد"></option><option value="مناسبة عائلية"></option></datalist>
       </label>
       <label>موضوع الترانيم
-        <select id="meetingTopic" aria-label="موضوع الترانيم"><option value="الكل" selected>الكل</option><option value="تسبيح">تسبيح</option><option value="سجود">سجود</option><option value="شكر">شكر</option><option value="إيمان">إيمان</option><option value="توبة">توبة</option><option value="تكريس">تكريس</option><option value="خلاص ونعمة">خلاص ونعمة</option><option value="صلاة">صلاة</option><option value="فرح">فرح</option><option value="سلام">سلام</option></select>
+        <input id="meetingTopic" list="topicOptions" value="الكل" aria-label="موضوع الترانيم" placeholder="ابحث أو اختر موضوعًا…" autocomplete="off">
+        <datalist id="topicOptions"><option value="الكل"></option><option value="تسبيح"></option><option value="عبادة"></option><option value="سجود"></option><option value="شكر وحمد"></option><option value="فرح"></option><option value="صلاة"></option><option value="توبة وغفران"></option><option value="تكريس"></option><option value="إيمان وثقة"></option><option value="خلاص ونعمة"></option><option value="الصليب"></option><option value="القيامة"></option><option value="الميلاد"></option><option value="الروح القدس"></option><option value="رعاية الرب"></option><option value="سلام وراحة"></option><option value="شفاء"></option><option value="انتظار الرب"></option><option value="الحرب الروحية"></option><option value="الغربة والحنين"></option><option value="بركة للبلد"></option><option value="نظم المزامير"></option><option value="تراث"></option><option value="أطفال"></option><option value="محبة الله"></option><option value="حضور الرب"></option><option value="مجيء الرب"></option><option value="كلمة الله"></option><option value="آيات ملحّنة"></option><option value="حماية واتكال"></option><option value="تعزية في الضيق"></option><option value="خدمة وكرازة"></option><option value="كنيسة ووحدة"></option><option value="أسرة"></option><option value="قداسة وتلمذة"></option><option value="حرية وتحرير"></option></datalist>
       </label>
       <label>المرنّم أو الفريق
-        <select id="meetingSinger" aria-label="المرنّم أو الفريق"><option value="" selected>كل المرنّمين والفرق</option></select>
+        <input id="meetingSinger" list="singerOptions" value="" aria-label="المرنّم أو الفريق" placeholder="كل المرنّمين والفرق — ابحث بالاسم…" autocomplete="off">
+        <datalist id="singerOptions"><option value="فريق ألحان الرجاء"></option><option value="فريق الحياة الأفضل"></option><option value="فريق التسبيح"></option><option value="فريق أنهار الحياة"></option><option value="فريق كنيسة قصر الدوبارة"></option></datalist>
       </label>
       <button class="btn primary big" id="suggestHymnsBtn" type="button">اقترح لي ترانيم</button>
     </div>
-    <p class="muted">اقتراحات من الموسوعة بحسب المناسبة والموضوع والمرنّم، من مرنّمين وفرق إنجيلية كثيرة. اختر منها إن أردت، أو اختر بنفسك من البحث في الأسفل.</p>
+    <p class="muted">اكتب في أي قائمة للبحث فيها، أو اختر منها. الاقتراحات من الموسوعة بحسب المناسبة والموضوع والمرنّم أو الفريق، وعدد الترانيم المنسوبة ظاهر بجانب الاسم. اختر منها إن أردت، أو اختر بنفسك من البحث في الأسفل.</p>
     <div id="suggestionBox" class="cards"></div>
 
     <h3 class="step">٢) أو اختر ترانيمك بنفسك</h3>
@@ -222,6 +225,6 @@
 </footer>
 
 <div id="toast" class="toast hidden" role="status"></div>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

@@ -88,3 +88,5 @@ a{color:var(--blue)}
 .hero-logo figcaption{font-size:24px;font-weight:800;color:var(--green);margin-top:2px}
 .searchbar label{display:flex;flex-direction:column;gap:4px;font-weight:700;color:var(--green)}
 .searchbar select{font-size:19px;padding:10px 14px;border:2px solid var(--green);border-radius:12px;background:#fff;color:var(--ink)}
+.searchbar label{flex:1 1 220px}
+.searchbar label input{font-size:19px;padding:10px 14px;border:2px solid var(--green);border-radius:12px;background:#fff;color:var(--ink);min-width:0}

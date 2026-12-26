@@ -58,12 +58,15 @@ function buildLibrary(lib){
   if(!lib)return[];
   const cats=lib.cats||[],srcs=lib.srcs||[],singers=lib.singers||[];
   return (lib.rows||[]).filter(r=>r&&r[2]&&!isExcluded(r[2])).map(r=>{
-    const src=srcs[r[0]]||"tasbe7na",singer=r[4]>=0?(singers[r[4]]||""):"";
+    const src=srcs[r[0]]||"tasbe7na";
+    const singerIdx=[...(r[4]>=0?[r[4]]:[]),...(Array.isArray(r[8])?r[8]:[])];
+    const singerNames=[...new Set(singerIdx.map(i=>singers[i]).filter(Boolean))];
+    const singer=singerNames.join("، ");
     const sourceUrl=r[7]||(SRC_URL[src]?SRC_URL[src](r[1],r[2]):"");
     const s=SOURCES.find(x=>x.id===src);
     return{id:src.slice(0,3)+"-"+(r[1]||normAr(r[2]).replace(/\s+/g,"-")),
       title:r[2],category:cats[r[3]]||"تسبيح وعبادة",occasion:cats[r[3]]||"اجتماع عبادة",
-      keywords:((r[6]||"")+" "+singer).trim(),singer,key:r[5]||"",tempo:0,source:src,linkOnly:true,
+      keywords:((r[6]||"")+" "+singerNames.join(" ")).trim(),singer,singers:singerNames,key:r[5]||"",tempo:0,source:src,linkOnly:true,
       sourceUrl,youtube:"",
       origin:"برابط مصدرها في "+(s?s.name:src)+" للوصول إلى كلماتها"+(s&&s.grade==="موثّقة"?" وكورداتها الموثّقة":""),
       lines:[]};
@@ -222,56 +225,142 @@ function guitarShape(chord){
   return "باريه عند الحنكة "+fret+" (شكل "+(useE?"E":"A")+shape+": "+pat.split("").map(d=>d==="x"?"x":String(+d+fret)).join("-")+")";
 }
 /* ===== مناسبة الترنيم وموضوعها واقتراحات المرنّم ===== */
-const MEETING_OCCASIONS=["اجتماع عبادة","اجتماع صلاة","انتعاشية","مؤتمر خدّام","مؤتمر شباب","اجتماع أطفال","عشاء الرب","عرس","جنازة","رأس السنة","عيد الميلاد","عيد القيامة"];
-const MEETING_TOPICS=["الكل","تسبيح","سجود","شكر","إيمان","توبة","تكريس","خلاص ونعمة","صلاة","فرح","سلام"];
-const NAMED_SINGERS=["نصيف صبحي","ناصف صبحي","نجيب لبيب","زياد شحادة","ساموئيل فاروق","رضا عدلي","إسحق كرمي","ليبيا شديد","فادية بزي","فاديا بزي","ماهر فايز","الحياة الأفضل","كنيسة قصر الدوبارة","روض الأغاني الروحية","بهجت عدلي","هاني نبيل","نداء الرجاء","ترانيم السماء","عيسى كعبر","غسان بطرس","منير حبيب","ستيلا عزيز"];
-const TOPIC_CATS={"تسبيح":["تسبيح وعبادة"],"سجود":["صلاة وتكريس","تسبيح وعبادة"],"شكر":["شكر وحمد"],
- "إيمان":["خلاص ونعمة"],"توبة":["صلاة وتكريس"],"تكريس":["صلاة وتكريس"],
- "خلاص ونعمة":["خلاص ونعمة"],"صلاة":["صلاة وتكريس"],"فرح":["شكر وحمد","تسبيح وعبادة"],"سلام":["خلاص ونعمة"]};
-const TOPIC_WORDS={"تسبيح":["سبح","هللويا","مجد","رنم"],"سجود":["سجد","اسجد","ركع","عبادة"],
- "شكر":["شكر","حمد","كللت"],"إيمان":["ايمان","ثقة","وعد","امانة"],"توبة":["توب","اغفر","ارجع","ندم"],
- "تكريس":["كرس","سلمت","اتبعك","نذرت"],"خلاص ونعمة":["خلاص","نعمة","صليب","فداء","دم"],
- "صلاة":["صلاة","صلي","دعاء","ابانا"],"فرح":["فرح","ابتهج","هتاف","سرور"],"سلام":["سلام","راحة","طمأنينة"]};
+const MEETING_OCCASIONS=["اجتماع عبادة","اجتماع تسبيح","اجتماع صلاة","اجتماع دراسة كتاب","اجتماع شباب","اجتماع شبيبة","اجتماع إعدادي وثانوي","اجتماع سيدات","اجتماع رجال","اجتماع أسرة وعائلات","اجتماع أطفال","مدارس الأحد","انتعاشية","خلوة روحية","مؤتمر خدّام","مؤتمر شباب","مؤتمر سيدات","مؤتمر عائلات","مؤتمر عام","عشاء الرب","معمودية","عرس","خطوبة","جنازة","تعزية","رأس السنة","عيد الميلاد","أسبوع الآلام","عيد القيامة","عيد العنصرة","عيد الشكر","كرازة وإرسالية","تدشين ورسامة","مجموعة صغيرة واجتماع بيت","اجتماع كرازي","سهرة تسبيح","ليلة صلاة وصوم","تكريس أطفال","أحد الشعانين","صلاة من أجل البلد","مناسبة عائلية"];
+const MEETING_TOPICS=["الكل","تسبيح","عبادة","سجود","شكر وحمد","فرح","صلاة","توبة وغفران","تكريس","إيمان وثقة","خلاص ونعمة","الصليب","القيامة","الميلاد","الروح القدس","رعاية الرب","سلام وراحة","شفاء","انتظار الرب","الحرب الروحية","الغربة والحنين","بركة للبلد","نظم المزامير","تراث","أطفال","محبة الله","حضور الرب","مجيء الرب","كلمة الله","آيات ملحّنة","حماية واتكال","تعزية في الضيق","خدمة وكرازة","كنيسة ووحدة","أسرة","قداسة وتلمذة","حرية وتحرير"];
+const NAMED_SINGERS=["فريق ألحان الرجاء","فريق الحياة الأفضل","فريق التسبيح","فريق أنهار الحياة","فريق كنيسة قصر الدوبارة","فريق الخبر السار","فريق ترانيم السماء","فريق الحصاد","فريق الرسالة","فريق نداء الملكوت","فريق ألفا","فريق ميراث الأمم","فريق بداية جديدة","فريق سهام الكلمة","فريق ترانيم الانتصار","فريق للرب نرنم","فريق المخلص","فريق نور للأمم","فريق أنغام السماء","فريق عمانوئيل","فريق 24/7","فريق رياضة وبطولة","نجيب لبيب","ناصف صبحي","ماهر فايز","زياد شحادة","إسحق كرمي","فاديا بزي","هاني نبيل","منير حبيب","بهجت عدلي","ليديا شديد","صموئيل فاروق","ستيلا عزيز","عيسى كعبر","ناصر موسى","فيليب ويصا","زكريا حنا","هاني أنيس","أيمن كفروني","ثامار زنانيري","إيريني أبو جابر","غسان بطرس","مينا جميل","باسم شكري","ماجد عادل","جرجس نبيل","وحيد عازر","مهيب مخلوف","ترنيم صباح","جومانا مدور","لبيب العساف","بيتر ويصا"];
+const TOPIC_CATS={"تسبيح":["تسبيح وعبادة"],"عبادة":["تسبيح وعبادة","صلاة وتكريس"],"سجود":["صلاة وتكريس","تسبيح وعبادة"],
+ "شكر وحمد":["شكر وحمد"],"فرح":["شكر وحمد","تسبيح وعبادة"],"صلاة":["صلاة وتكريس"],
+ "توبة وغفران":["صلاة وتكريس","خلاص ونعمة"],"تكريس":["صلاة وتكريس"],"إيمان وثقة":["خلاص ونعمة"],
+ "خلاص ونعمة":["خلاص ونعمة"],"الصليب":["خلاص ونعمة","قيامة"],"القيامة":["قيامة"],"الميلاد":["ميلاد"],
+ "الروح القدس":["تسبيح وعبادة","صلاة وتكريس"],"رعاية الرب":["خلاص ونعمة"],"سلام وراحة":["خلاص ونعمة","صلاة وتكريس"],
+ "شفاء":["خلاص ونعمة"],"انتظار الرب":["خلاص ونعمة","صلاة وتكريس"],"الحرب الروحية":["خلاص ونعمة"],
+ "الغربة والحنين":["خلاص ونعمة"],"بركة للبلد":["شكر وحمد","صلاة وتكريس"],"نظم المزامير":["تسبيح وعبادة"],
+ "تراث":["تسبيح وعبادة","شكر وحمد"],"أطفال":["أطفال"],"محبة الله":["خلاص ونعمة","تسبيح وعبادة"],
+ "حضور الرب":["تسبيح وعبادة","صلاة وتكريس"],"مجيء الرب":["خلاص ونعمة","تسبيح وعبادة"],"كلمة الله":["صلاة وتكريس","خلاص ونعمة"],
+ "آيات ملحّنة":["تسبيح وعبادة","صلاة وتكريس"],"حماية واتكال":["خلاص ونعمة"],"تعزية في الضيق":["خلاص ونعمة","صلاة وتكريس"],
+ "خدمة وكرازة":["خلاص ونعمة","تسبيح وعبادة"],"كنيسة ووحدة":["تسبيح وعبادة","شكر وحمد"],"أسرة":["شكر وحمد","صلاة وتكريس"],
+ "قداسة وتلمذة":["صلاة وتكريس"],"حرية وتحرير":["خلاص ونعمة"]};
+const TOPIC_WORDS={"تسبيح":["تسبيح","سبح","هللويا","مجد","رنم","هتاف"],"عبادة":["عبادة","اعبد","نعبد","عابد"],
+ "سجود":["سجد","اسجد","ركع","جثو","خشوع"],"شكر وحمد":["شكر","حمد","كللت","احمدك","اشكرك"],
+ "فرح":["الفرح","فرح","ابتهج","سرور","افرح"],"صلاة":["صلوات","صلاة","صلي","دعاء","ابانا","اصلي"],
+ "توبة وغفران":["توبة","الغفران","توب","اغفر","ارجع","ندم","خطايا"],"تكريس":["تكريس","كرس","سلمت","اتبعك","نذرت","كلي لك"],
+ "إيمان وثقة":["الإيمان","ايمان","ثقة","اثق","وعد","امانة","امين"],"خلاص ونعمة":["الخلاص","النعمة","خلاص","نعمة","فداء","مخلص"],
+ "الصليب":["الصليب","صليب","جلجثة","دم يسوع","مصلوب"],"القيامة":["القيامة","قيامة","قام المسيح","القبر الفارغ","يسوع قام"],
+ "الميلاد":["الميلاد","ميلاد","بيت لحم","مذود","المجوس","ولد لكم"],"الروح القدس":["روحك القدوس","الروح القدس","روح الرب","امتلئ بالروح","مسحة"],
+ "رعاية الرب":["الرعايه","راعي","يرعاني","رعايتك","الرب راعي"],"سلام وراحة":["السلام","سلام","راحة","طمأنينة","لا تخف"],
+ "شفاء":["الشفاء","شافي","شفائي","اشفيني","لمسة شفاء"],"انتظار الرب":["الانتظار","انتظر","ننتظرك","انتظارك"],
+ "الحرب الروحية":["الحرب الروحيه","حرب روحية","انتصار","غلبة","سلاح","عدو"],"الغربة والحنين":["الغربه","غربة","حنين","وطن","سماوي"],
+ "بركة للبلد":["بركه للبلد","بارك بلادي","بلدي","ارضنا","شعبي"],"نظم المزامير":["نظم المزامير","مزمور","مزامير"],
+ "تراث":["تراث","تراثية","قديمة"],"أطفال":["ترانيم أطفال","اطفال","صغار","يسوع يحبني"],
+ "محبة الله":["محبة الله","حبك","احبك","محبتك","حبيبي يسوع"],"حضور الرب":["حضورك","محضرك","في محضر","امام عرشك","قربك"],
+ "مجيء الرب":["مجيء الرب","سيأتي","على السحاب","تعال يا رب","ننتظرك"],"كلمة الله":["كلمتك","كلمة الله","كلامك","سراج لرجلي","نور لسبيلي"],
+ "آيات ملحّنة":["ايات","آيات","مزمور","مكتوب","شاهد"],"حماية واتكال":["حماية","حصن","ملجأ","ستر العلي","ظل جناحيك","لا اخاف"],
+ "تعزية في الضيق":["تعزية","ضيق","حزن","دموع","الم","لا تتركني","معي في الضيق"],"خدمة وكرازة":["خدمة","خدام","كرازة","بشارة","شهادة","ارسالية","اذهبوا","وزنات"],
+ "كنيسة ووحدة":["كنيسة","جسد المسيح","وحدة","شركة","شعب الله","بيت الرب"],"أسرة":["اسرة","بيت","زوج","زوجة","اولاد","بيت الايمان","اما انا وبيتي"],
+ "قداسة وتلمذة":["قداسة","طهارة","تلمذة","اتبعك","طاعة","ثمر"],"حرية وتحرير":["حرية","تحرير","فك قيود","قيود","حررني","انطلاق"]};
 const OCCASION_CATS={"اجتماع عبادة":["تسبيح وعبادة","شكر وحمد","صلاة وتكريس"],
- "اجتماع صلاة":["صلاة وتكريس","خلاص ونعمة"],"انتعاشية":["صلاة وتكريس","خلاص ونعمة","تسبيح وعبادة"],
+ "اجتماع تسبيح":["تسبيح وعبادة","شكر وحمد"],"اجتماع صلاة":["صلاة وتكريس","خلاص ونعمة"],
+ "اجتماع دراسة كتاب":["صلاة وتكريس","خلاص ونعمة"],"اجتماع شباب":["تسبيح وعبادة","شكر وحمد"],
+ "اجتماع شبيبة":["تسبيح وعبادة","شكر وحمد"],"اجتماع إعدادي وثانوي":["تسبيح وعبادة","شكر وحمد"],
+ "اجتماع سيدات":["صلاة وتكريس","شكر وحمد"],"اجتماع رجال":["خلاص ونعمة","صلاة وتكريس"],
+ "اجتماع أسرة وعائلات":["شكر وحمد","صلاة وتكريس"],"اجتماع أطفال":["أطفال"],"مدارس الأحد":["أطفال"],
+ "انتعاشية":["صلاة وتكريس","خلاص ونعمة","تسبيح وعبادة"],"خلوة روحية":["صلاة وتكريس","خلاص ونعمة"],
  "مؤتمر خدّام":["صلاة وتكريس","خلاص ونعمة"],"مؤتمر شباب":["تسبيح وعبادة","شكر وحمد"],
- "اجتماع أطفال":["أطفال"],"عشاء الرب":["خلاص ونعمة","صلاة وتكريس"],"عرس":["شكر وحمد","مناسبات"],
- "جنازة":["خلاص ونعمة","صلاة وتكريس"],"رأس السنة":["شكر وحمد"],"عيد الميلاد":["ميلاد"],"عيد القيامة":["قيامة"]};
+ "مؤتمر سيدات":["صلاة وتكريس","شكر وحمد"],"مؤتمر عائلات":["شكر وحمد","صلاة وتكريس"],
+ "عشاء الرب":["خلاص ونعمة","صلاة وتكريس"],"معمودية":["خلاص ونعمة","شكر وحمد"],
+ "عرس":["شكر وحمد","مناسبات"],"خطوبة":["شكر وحمد","مناسبات"],
+ "جنازة":["خلاص ونعمة","صلاة وتكريس"],"تعزية":["خلاص ونعمة","صلاة وتكريس"],
+ "رأس السنة":["شكر وحمد"],"عيد الميلاد":["ميلاد"],"أسبوع الآلام":["قيامة","خلاص ونعمة"],
+ "عيد القيامة":["قيامة"],"عيد العنصرة":["تسبيح وعبادة","صلاة وتكريس"],"عيد الشكر":["شكر وحمد"],
+ "كرازة وإرسالية":["خلاص ونعمة","تسبيح وعبادة"],"تدشين ورسامة":["صلاة وتكريس","شكر وحمد"],
+ "مجموعة صغيرة واجتماع بيت":["صلاة وتكريس","شكر وحمد"],"اجتماع كرازي":["خلاص ونعمة","تسبيح وعبادة"],
+ "سهرة تسبيح":["تسبيح وعبادة","شكر وحمد"],"ليلة صلاة وصوم":["صلاة وتكريس","خلاص ونعمة"],
+ "تكريس أطفال":["أطفال","شكر وحمد"],"أحد الشعانين":["شكر وحمد","تسبيح وعبادة"],
+ "صلاة من أجل البلد":["صلاة وتكريس","شكر وحمد"],"مناسبة عائلية":["شكر وحمد","أطفال"],"مؤتمر عام":["تسبيح وعبادة","صلاة وتكريس"]};
+const OCCASION_WORDS={"اجتماع تسبيح":["تسبيح","هللويا","هتاف"],"اجتماع صلاة":["صلاة","صلوات","اصلي"],
+ "اجتماع دراسة كتاب":["كلمتك","كلمة الله","مزمور","نور لسبيلي"],"اجتماع شباب":["شباب","جيل","قوة"],
+ "اجتماع شبيبة":["شباب","جيل","قوة"],"اجتماع إعدادي وثانوي":["شباب","اطفال","يسوع يحبني"],
+ "اجتماع سيدات":["امراة","سيدات","قلب"],"اجتماع رجال":["رجال","قوة","ثبات"],
+ "اجتماع أسرة وعائلات":["عائلة","بيت","اهل"],"انتعاشية":["توبة","انتعاش","روحك","جدد"],
+ "خلوة روحية":["خلوة","هدوء","محضرك","اصلي"],"مؤتمر خدّام":["خدمة","خدام","كرس","ارسلني"],
+ "مؤتمر شباب":["شباب","جيل","انطلاق"],"مؤتمر سيدات":["سيدات","قلب","نعمة"],
+ "مؤتمر عائلات":["عائلة","بيت","بركة"],"عشاء الرب":["عشاء الرب","جسدك","دمك","كاس","خبز","مائدة"],
+ "معمودية":["معمودية","اعتمد","ماء","حياة جديدة"],"عرس":["عرس","زواج","عروس","فرح","بركة"],
+ "خطوبة":["خطوبة","عروس","فرح","بركة"],"جنازة":["تعزية","سماء","رجاء","لا تحزن","حياة ابدية"],
+ "تعزية":["تعزية","سلام","رجاء","لا تخف","حضنك"],"أسبوع الآلام":["صليب","جلجثة","الام","مصلوب","دم"],
+ "عيد العنصرة":["روحك القدوس","الروح القدس","مسحة","نار"],"عيد الشكر":["شكر","حمد","كللت","حصاد"],
+ "كرازة وإرسالية":["كرازة","ارسالية","ارسلني","اذهبوا","بشارة","شاهد"],"تدشين ورسامة":["تدشين","رسامة","خدمة","كرس","بيت الرب"],
+ "مجموعة صغيرة واجتماع بيت":["مجموعة صغيرة","اجتماع بيت","شركة","اخوة","نجتمع"],"اجتماع كرازي":["كرازة","بشارة","تعال الى يسوع","خلاص","توبة","انجيل"],
+ "سهرة تسبيح":["سهرة تسبيح","ليلة تسبيح","هتاف","هللويا","تمجيد"],"ليلة صلاة وصوم":["ليلة صلاة","صوم وصلاة","صوم","تضرع","طلب وجه الرب"],
+ "تكريس أطفال":["تكريس اطفال","بارك اولادنا","دعوا الاولاد","حماية الاطفال"],"أحد الشعانين":["شعانين","هوشعنا","اغصان","سعف","مبارك الاتي","اورشليم"],
+ "صلاة من أجل البلد":["بركه للبلد","بارك بلادي","بلدنا","وطن","ارضنا","شفاء الارض"],"مناسبة عائلية":["عيد ميلاد","ميلاد طفل","تخرج","نجاح","شكر","عيد الام"],
+ "مؤتمر عام":["مؤتمر","نهضة","تجديد","وحدة","شركة","كلمة الرب"]};
+function singerNamesOf(h){
+  if(Array.isArray(h.singers)&&h.singers.length)return h.singers;
+  return h.singer?[h.singer]:[];
+}
+function matchWord(text,word){
+  const nw=normAr(word);
+  if(!nw)return false;
+  if(nw.includes(" "))return text.includes(nw);
+  return text.split(/\s+/).some(tok=>{
+    const t=tok.replace(/^و/,"").replace(/^ال/,"");
+    if(t===nw)return true;
+    if(nw.length>=4&&t.startsWith(nw))return true;
+    return ["ي","ك","نا","ها","هم","كم","ه"].some(suf=>t===nw+suf);
+  });
+}
 function suggestHymns(list,occasion,topic,singer,chosenIds,limit){
   const chosen=new Set(chosenIds||[]);
-  const occCats=OCCASION_CATS[occasion]||[],topCats=TOPIC_CATS[topic]||[],words=TOPIC_WORDS[topic]||[];
+  const occCats=OCCASION_CATS[occasion]||[],topCats=TOPIC_CATS[topic]||[],words=TOPIC_WORDS[topic]||[],occWords=OCCASION_WORDS[occasion]||[];
   const nsinger=normAr(singer||"");
   const scored=[];
   for(const h of list||[]){
     if(chosen.has(h.id)||isExcluded(h.title))continue;
-    if(nsinger&&normAr(h.singer||"")!==nsinger&&!normAr(h.keywords||"").includes(nsinger))continue;
-    let score=0;const text=searchText(h);
-    if(topCats.includes(h.category))score+=4;
-    if(occCats.includes(h.category))score+=3;
-    for(const w of words)if(text.includes(normAr(w)))score+=2;
+    const names=singerNamesOf(h),nnames=names.map(normAr);
+    const singerExact=!!nsinger&&nnames.includes(nsinger);
+    const singerMatch=!nsinger||singerExact||nnames.some(n=>n.includes(nsinger))||normAr(h.keywords||"").includes(nsinger);
+    if(!singerMatch)continue;
+    const text=searchText(h),kw=normAr(h.keywords||"");
+    let topicScore=0,occScore=0;
+    if(topic&&topic!=="الكل"){
+      const broad=["تسبيح","عبادة","سجود","فرح"].includes(topic);
+      if(topCats.includes(h.category)&&(broad||h.category!=="تسبيح وعبادة"))topicScore+=2;
+      for(const w of words){if(matchWord(kw,w))topicScore+=8;else if(matchWord(text,w))topicScore+=5;}
+      if(topicScore===0&&!singerExact)continue;
+    }
+    if(occCats.includes(h.category))occScore+=1;
+    for(const w of occWords){if(matchWord(kw,w))occScore+=5;else if(matchWord(text,w))occScore+=3;}
     let specific=0;
-    if(occasion==="رأس السنة"&&/كللت|راس السنه|عام جديد|سنه جديده/.test(text))specific=6;
-    if(occasion==="عيد الميلاد"&&(h.category==="ميلاد"||/ميلاد|بيت لحم|مذود|المجوس|الملاك.*رعاة/.test(text)))specific=6;
-    if(occasion==="عيد القيامة"&&(h.category==="قيامة"||/قيامة|قام المسيح|القبر الفارغ/.test(text)))specific=6;
-    if(occasion==="اجتماع أطفال"&&(h.category==="أطفال"||/اطفال|أطفال|صغار|يسوع يحبني/.test(text)))specific=6;
-    if(["رأس السنة","عيد الميلاد","عيد القيامة","اجتماع أطفال"].includes(occasion)&&!specific)continue;
-    score+=specific;
+    if(occasion==="رأس السنة"&&/كللت|راس السنه|عام جديد|سنه جديده|بداية سنة/.test(text))specific=8;
+    if(occasion==="عيد الميلاد"&&(h.category==="ميلاد"||/ميلاد|بيت لحم|مذود|المجوس|ولد لكم/.test(text)))specific=8;
+    if(occasion==="عيد القيامة"&&(h.category==="قيامة"||/قيامة|قام المسيح|القبر الفارغ|يسوع قام/.test(text)))specific=8;
+    if(occasion==="أسبوع الآلام"&&/صليب|جلجثة|مصلوب|الام المسيح|دم يسوع/.test(text))specific=8;
+    if((occasion==="اجتماع أطفال"||occasion==="مدارس الأحد"||occasion==="تكريس أطفال")&&(h.category==="أطفال"||/اطفال|صغار|يسوع يحبني/.test(text)))specific=8;
+    if(["رأس السنة","عيد الميلاد","عيد القيامة","أسبوع الآلام","اجتماع أطفال","مدارس الأحد","تكريس أطفال"].includes(occasion)&&!specific)continue;
+    let score=topicScore+occScore+specific;
     const src=SOURCES.find(x=>x.id===h.source);
     if(src&&src.grade==="موثّقة")score+=2;
     if(h.key)score+=1;
-    if(nsinger)score+=5;
+    if(singerExact)score+=8;else if(nsinger)score+=4;
     if(score>0)scored.push({hymn:h,score});
   }
   scored.sort((a,b)=>b.score-a.score||a.hymn.title.localeCompare(b.hymn.title,"ar"));
   return scored.slice(0,limit||24).map(x=>x.hymn);
 }
 const OCCASION_FLOW={"اجتماع صلاة":{"صلاة وتكريس":1,"خلاص ونعمة":2,"تسبيح وعبادة":3,"شكر وحمد":4},
+ "خلوة روحية":{"صلاة وتكريس":1,"خلاص ونعمة":2,"تسبيح وعبادة":3,"شكر وحمد":4},
  "انتعاشية":{"تسبيح وعبادة":1,"صلاة وتكريس":2,"خلاص ونعمة":3,"شكر وحمد":4},
+ "اجتماع شباب":{"تسبيح وعبادة":1,"شكر وحمد":2,"خلاص ونعمة":3,"صلاة وتكريس":4},
+ "اجتماع شبيبة":{"تسبيح وعبادة":1,"شكر وحمد":2,"خلاص ونعمة":3,"صلاة وتكريس":4},
  "مؤتمر شباب":{"تسبيح وعبادة":1,"شكر وحمد":2,"خلاص ونعمة":3,"صلاة وتكريس":4},
  "مؤتمر خدّام":{"تسبيح وعبادة":1,"خلاص ونعمة":2,"صلاة وتكريس":3,"شكر وحمد":4},
- "جنازة":{"خلاص ونعمة":1,"صلاة وتكريس":2,"شكر وحمد":3,"تسبيح وعبادة":4}};
+ "جنازة":{"خلاص ونعمة":1,"صلاة وتكريس":2,"شكر وحمد":3,"تسبيح وعبادة":4},
+ "تعزية":{"خلاص ونعمة":1,"صلاة وتكريس":2,"شكر وحمد":3,"تسبيح وعبادة":4},
+ "عشاء الرب":{"تسبيح وعبادة":1,"خلاص ونعمة":2,"صلاة وتكريس":3,"شكر وحمد":4},
+ "أسبوع الآلام":{"خلاص ونعمة":1,"صلاة وتكريس":2,"تسبيح وعبادة":3,"شكر وحمد":4}};
 if(typeof module!=="undefined"&&module.exports){
-  module.exports={pianoNotes,guitarShape,transposeChord,transposeKey,isExcluded,suggestOrder,medleyPairs,parseLyrics,hymnPlainText,keyDistance,normAr,searchHymns,SCREENS,STARTER,LIBRARY,ALL_SEED,SOURCES,VERSES,buildLibrary,categoryFor,suggestHymns,MEETING_OCCASIONS,MEETING_TOPICS,NAMED_SINGERS};
+  module.exports={pianoNotes,guitarShape,transposeChord,transposeKey,isExcluded,suggestOrder,medleyPairs,parseLyrics,hymnPlainText,keyDistance,normAr,searchHymns,SCREENS,STARTER,LIBRARY,ALL_SEED,SOURCES,VERSES,buildLibrary,categoryFor,suggestHymns,MEETING_OCCASIONS,MEETING_TOPICS,NAMED_SINGERS,singerNamesOf,TOPIC_WORDS,OCCASION_WORDS};
 }
 
 /* ===== واجهة ===== */
@@ -289,7 +378,7 @@ let libraryLoaded=false;
 async function loadLibrary(){
   for(let attempt=0;attempt<2&&!libraryLoaded;attempt++){
     try{
-      const res=await fetch("library.json?v=7",{cache:"no-cache"});
+      const res=await fetch("library.json?v=9",{cache:"no-cache"});
       if(!res.ok)throw new Error("library "+res.status);
       LIBRARY=buildLibrary(await res.json());libraryLoaded=true;refreshHymns();
       setlist=setlist.filter(id=>hymns.some(h=>h.id===id));
@@ -361,7 +450,7 @@ function renderLibrary(){
     unfiltered?(hymns.length+" ترنيمة"):(list.length+" ترنيمة من أصل "+hymns.length);
   $("#hymnList").innerHTML=list.slice(0,150).map(h=>
     '<article class="card"><h3>'+esc(h.title)+"</h3>"+
-    '<p class="meta"><span class="badge cat">'+esc(h.category)+'</span> '+keyTempo(h)+"</p>"+
+     '<p class="meta"><span class="badge cat">'+esc(h.category)+'</span> '+keyTempo(h)+(h.singer?' • '+esc(h.singer):"")+"</p>"+
     "<p>"+badge(h)+"</p>"+
     '<p class="meta">'+esc(h.lines[0]?h.lines[0].text:(h.occasion||""))+"</p>"+
     '<div class="row"><button class="btn primary small" data-open="'+h.id+'">افتح</button>'+
@@ -397,7 +486,7 @@ function renderHymn(){
   $("#hymnDetail").innerHTML=
    "<h2>"+esc(h.title)+"</h2>"+
    '<p class="meta"><span class="badge cat">'+esc(h.category)+"</span> "+badge(h)+
-   (h.origin?' <span class="meta">'+esc(h.origin)+"</span>":"")+"</p>"+
+   (h.singer?' <span class="meta">المرنّم أو الفريق: '+esc(h.singer)+"</span>":"")+(h.origin?' <span class="meta">'+esc(h.origin)+"</span>":"")+"</p>"+
    '<div class="verse">«'+esc(v.text)+'» <span class="ref">('+esc(v.ref)+" — فاندايك)</span> "+
    '<button class="btn small" id="readVerse">اقرأ بصوت</button></div>'+
    '<div class="row">'+
@@ -462,30 +551,44 @@ function toggleChosen(id){
   lastOrdered=null;save();
 }
 
+function resolveChoice(value,options,fallback){
+  const v=String(value||"").trim();
+  if(options.includes(v))return v;
+  const nv=normAr(v);
+  const exact=options.find(o=>normAr(o)===nv);
+  if(exact)return exact;
+  const partial=options.filter(o=>normAr(o).includes(nv));
+  return partial.length===1?partial[0]:fallback;
+}
 function renderMeetingOptions(){
   const occ=$("#meetingOccasion"),top=$("#meetingTopic"),sin=$("#meetingSinger");
-  if(!occ||!top||!sin)return;
-  const curO=occ.value,curT=top.value,curS=sin.value;
-  occ.innerHTML=MEETING_OCCASIONS.map(o=>'<option value="'+esc(o)+'">'+esc(o)+"</option>").join("");
-  top.innerHTML=MEETING_TOPICS.map(o=>'<option value="'+esc(o)+'">'+esc(o)+"</option>").join("");
-  const counts={};hymns.forEach(h=>{if(h.singer)counts[h.singer]=(counts[h.singer]||0)+1;});
+  const occList=$("#occasionOptions"),topList=$("#topicOptions"),sinList=$("#singerOptions");
+  if(!occ||!top||!sin||!occList||!topList||!sinList)return;
+  occList.innerHTML=MEETING_OCCASIONS.map(o=>'<option value="'+esc(o)+'"></option>').join("");
+  topList.innerHTML=MEETING_TOPICS.map(o=>'<option value="'+esc(o)+'"></option>').join("");
+  const counts={};
+  hymns.forEach(h=>singerNamesOf(h).forEach(n=>{
+    if(n&&!["منوعات","فريق","مرنم","مرنّم"].includes(n))counts[n]=(counts[n]||0)+1;
+  }));
   const named=NAMED_SINGERS.filter(n=>counts[n]);
-  const others=Object.keys(counts).filter(n=>!NAMED_SINGERS.includes(n)).sort((a,b)=>counts[b]-counts[a]).slice(0,60);
-  sin.innerHTML='<option value="">كل المرنّمين والفرق</option>'+
-    [...named,...others].map(n=>'<option value="'+esc(n)+'">'+esc(n)+" ("+counts[n]+")</option>").join("");
-  occ.value=MEETING_OCCASIONS.includes(curO)?curO:MEETING_OCCASIONS[0];
-  top.value=MEETING_TOPICS.includes(curT)?curT:MEETING_TOPICS[0];
-  sin.value=[...sin.options].some(o=>o.value===curS)?curS:"";
+  const others=Object.keys(counts).filter(n=>!NAMED_SINGERS.includes(n))
+    .sort((a,b)=>counts[b]-counts[a]||a.localeCompare(b,"ar"));
+  sinList.innerHTML=[...named,...others]
+    .map(n=>'<option value="'+esc(n)+'" label="'+esc(n)+" — "+counts[n]+' ترنيمة منسوبة"></option>').join("");
+  if(document.activeElement!==occ)occ.value=resolveChoice(occ.value,MEETING_OCCASIONS,MEETING_OCCASIONS[0]);
+  if(document.activeElement!==top)top.value=resolveChoice(top.value,MEETING_TOPICS,MEETING_TOPICS[0]);
 }
 function renderSuggestions(){
   renderMeetingOptions();
-  const occasion=$("#meetingOccasion").value,topic=$("#meetingTopic").value,singer=$("#meetingSinger").value;
+  const occasion=resolveChoice($("#meetingOccasion").value,MEETING_OCCASIONS,MEETING_OCCASIONS[0]);
+  const topic=resolveChoice($("#meetingTopic").value,MEETING_TOPICS,MEETING_TOPICS[0]);
+  const singer=$("#meetingSinger").value.trim();
   const list=suggestHymns(hymns,occasion,topic,singer,setlist,24);
   $("#suggestionBox").innerHTML=list.length?list.map(h=>{
     const chords=h.lines&&h.lines.length?[...new Set(h.lines.flatMap(l=>l.chords))].join(" "):"";
     return '<article class="card"><h3>'+esc(h.title)+"</h3>"+
     '<p class="meta"><span class="badge cat">'+esc(h.category)+"</span> "+keyTempo(h)+
-    (h.singer?' • المرنّم: '+esc(h.singer):"")+"</p>"+
+    (h.singer?' • المرنّم أو الفريق: '+esc(h.singer):"")+"</p>"+
     "<p>"+badge(h)+"</p>"+
     (chords?'<p class="meta">الكوردات: <b dir="ltr">'+esc(chords)+"</b></p>":
       '<p class="meta">الكوردات والمفتاح في مصدرها المرتبط، وتُثبَّت هنا بعد لصقها منه.</p>')+
@@ -496,7 +599,13 @@ function renderSuggestions(){
   document.querySelectorAll("#suggestionBox [data-pick]").forEach(b=>b.onclick=()=>{toggleChosen(b.dataset.pick);renderSuggestions();renderSingerPicker();renderSetlist();renderMedley();});
   document.querySelectorAll("#suggestionBox [data-open2]").forEach(b=>b.onclick=()=>openHymn(b.dataset.open2));
 }
-["meetingOccasion","meetingTopic","meetingSinger"].forEach(id=>$("#"+id).addEventListener("change",renderSuggestions));
+["meetingOccasion","meetingTopic","meetingSinger"].forEach(id=>{
+  $("#"+id).addEventListener("change",renderSuggestions);
+  $("#"+id).addEventListener("input",()=>{
+    const v=$("#"+id).value.trim();
+    if(id==="meetingSinger"||MEETING_OCCASIONS.includes(v)||MEETING_TOPICS.includes(v))renderSuggestions();
+  });
+});
 $("#suggestHymnsBtn").onclick=renderSuggestions;
 function renderSingerPicker(){
   const q=$("#singerSearchInput").value.trim();

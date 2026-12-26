@@ -1,6 +1,6 @@
 "use strict";
-const CACHE = "hymn-player-v7";
-const ASSETS = ["./", "index.html", "styles.css?v=7", "app.js?v=7", "library.json?v=7", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
+const CACHE = "hymn-player-v9";
+const ASSETS = ["./", "index.html", "styles.css?v=9", "app.js?v=9", "library.json?v=9", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(ASSETS.map(a => c.add(a)))).then(() => self.skipWaiting()));
 });
