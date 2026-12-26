@@ -90,3 +90,11 @@ a{color:var(--blue)}
 .searchbar select{font-size:19px;padding:10px 14px;border:2px solid var(--green);border-radius:12px;background:#fff;color:var(--ink)}
 .searchbar label{flex:1 1 220px}
 .searchbar label input{font-size:19px;padding:10px 14px;border:2px solid var(--green);border-radius:12px;background:#fff;color:var(--ink);min-width:0}
+
+.searchbar label select{width:100%;font-size:19px;padding:12px 14px;border:2px solid var(--green);border-radius:12px;background:#fff;color:var(--ink);min-height:52px}
+.searchbar label .choice-search{font-size:16px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px}
+
+/* زر رجوع واضح في كل شاشة */
+.btn[data-back]{border:2px solid var(--gold);background:#fff8e1;color:var(--green);min-height:48px}
+.tab,.btn{min-height:44px}
+select{min-height:48px}

@@ -4,10 +4,10 @@ const NOTES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 const FLAT = {Db:"C#",Eb:"D#",Gb:"F#",Ab:"G#",Bb:"A#"};
 const BANNED = ["العذراء","عذراء","العدرا","القديسين","قديسين","القديسة","القديس","شفاعة","شفاعات","أم النور","والدة الإله","مريم العذراء","أم المخلص","البتول","مديح","ave maria","hail mary","virgin mary","our lady"];
 const SOURCES = [
- {id:"zamar",name:"زامار",url:"https://zamarapp.com/",role:"الكوردات المضمونة ونقل المفتاح",grade:"موثّقة",cls:"verified",search:"https://zamarapp.com/ar/?s="},
- {id:"praisewithus",name:"سبّح معنا",url:"https://www.praisewithus.com/",role:"مقارنة وتحقّق — كلمات وكوردات PDF بإذن أصحاب الترانيم",grade:"موثّقة",cls:"verified",search:"https://www.praisewithus.com/?s="},
- {id:"taranim",name:"ترانيم عربية",url:"https://taranimarabia.org/allsongschords",role:"مقارنة وتحقّق — كوردات مُراجَعة بعناية",grade:"موثّقة",cls:"verified",search:"https://taranimarabia.org/?s="},
- {id:"chordat",name:"كوردات",url:"https://chordat.com/",role:"أرشيف احتياطي — يحتاج مراجعة سمعية",grade:"أرشيف",cls:"archive",search:"https://chordat.com/?s="},
+ {id:"zamar",name:"زامار",url:"https://zamarapp.com/",role:"الكوردات المضمونة ونقل المفتاح",grade:"موثّقة",cls:"verified",search:"https://zamarapp.com/",searchQuery:false},
+ {id:"praisewithus",name:"سبّح معنا",url:"https://www.praisewithus.com/",role:"مقارنة وتحقّق — كلمات وكوردات PDF بإذن أصحاب الترانيم",grade:"موثّقة",cls:"verified",search:"https://www.praisewithus.com/?s=",searchQuery:true},
+ {id:"taranim",name:"ترانيم عربية",url:"https://taranimarabia.org/allsongschords",role:"مقارنة وتحقّق — كوردات مُراجَعة بعناية",grade:"موثّقة",cls:"verified",search:"https://taranimarabia.org/allsongschords",searchQuery:false},
+ {id:"chordat",name:"كوردات",url:"https://chordat.com/",role:"أرشيف احتياطي — يحتاج مراجعة سمعية",grade:"أرشيف",cls:"archive",search:"https://chordat.com/",searchQuery:false},
  {id:"tasbe7na",name:"تسبيحنا",url:"https://tasbe7na.com/",role:"الكلمات والعرض والمقامات",grade:"كلمات وعرض",cls:"archive",search:"https://tasbe7na.com/web/"},
  {id:"annamu",name:"النمو في المسيح",url:"https://annamu-fi-almassih.com/",role:"اكتشاف وإحالة فقط",grade:"إحالة",cls:"archive",search:"https://annamu-fi-almassih.com/?s="},
  {id:"arabicbible",name:"صوتيات الخدمة العربية",url:"https://audio.arabicbible.com/songs.php",role:"اكتشاف واستماع وإحالة فقط",grade:"إحالة",cls:"archive",search:"https://audio.arabicbible.com/songs.php"},
@@ -62,15 +62,15 @@ function buildLibrary(lib){
     const singerIdx=[...(r[4]>=0?[r[4]]:[]),...(Array.isArray(r[8])?r[8]:[])];
     const singerNames=[...new Set(singerIdx.map(i=>singers[i]).filter(Boolean))];
     const singer=singerNames.join("، ");
-    let sourceUrl=r[7]||(SRC_URL[src]?SRC_URL[src](r[1],r[2]):"");
+    const sourceUrl=r[7]||(SRC_URL[src]?SRC_URL[src](r[1],r[2]):"");
     const singerPage=/\/singer\//.test(sourceUrl);
-    if(singerPage)sourceUrl="https://taranimarabia.org/?s="+encodeURIComponent(r[2]);
     const s=SOURCES.find(x=>x.id===src);
     return{id:src.slice(0,3)+"-"+(r[1]||normAr(r[2]).replace(/\s+/g,"-")),
       title:r[2],category:cats[r[3]]||"تسبيح وعبادة",occasion:cats[r[3]]||"اجتماع عبادة",
       keywords:((r[6]||"")+" "+singerNames.join(" ")).trim(),singer,singers:singerNames,key:r[5]||"",tempo:0,source:src,linkOnly:true,
-      sourceUrl,youtube:"",
-      origin:"برابط مصدرها في "+(s?s.name:src)+" للوصول إلى كلماتها"+(s&&s.grade==="موثّقة"?" وكورداتها الموثّقة":"، والكوردات تُتحقّق من مصدر موثّق"),
+      sourceUrl,sourceUrlKind:singerPage?"singer":"song",youtube:"",
+      origin:singerPage?("برابط صفحة المرنّم في "+(s?s.name:src)+" وفيها ترانيمه ومنها هذه الترنيمة")
+        :("برابط مصدرها في "+(s?s.name:src)+" للوصول إلى كلماتها"+(s&&s.grade==="موثّقة"?" وكورداتها الموثّقة":"، والكوردات تُتحقّق من مصدر موثّق")),
       lines:[]};
   });
 }
@@ -632,8 +632,8 @@ function renderHymn(){
    }).join(""):'<p class="muted">الكلمات'+(s.grade==="موثّقة"?" والكوردات الموثّقة":"")+' في مصدرها المرتبط أدناه — افتح الرابط، أو الصقها منه في «أضف ترنيمة» لتثبيتها هنا بكورداتها فوق الكلمات.</p>')+"</div>"+
    "<h3>التحقّق من الكوردات في المصادر</h3>"+
    '<div class="row">'+SOURCES.filter(x=>["zamar","praisewithus","taranim","chordat"].includes(x.id)).map(x=>
-     '<a class="btn small" target="_blank" rel="noopener" href="'+esc(x.search+encodeURIComponent(h.title))+'">تحقّق في '+esc(x.name)+"</a>").join("")+
-   (safeUrl(h.sourceUrl)?'<a class="btn small primary" target="_blank" rel="noopener" href="'+esc(safeUrl(h.sourceUrl))+'">'+(h.linkOnly?("افتحها في مصدرها"+(s.grade==="موثّقة"?" (الكلمات والكوردات الموثّقة)":" (الكلمات)")):"رابط المصدر المعتمد")+"</a>":"")+"</div>"+
+     '<a class="btn small" target="_blank" rel="noopener" href="'+esc(x.searchQuery?x.search+encodeURIComponent(h.title):x.search)+'">'+(x.searchQuery?"تحقّق في ":"افتح وابحث في ")+esc(x.name)+"</a>").join("")+
+   (safeUrl(h.sourceUrl)?'<a class="btn small primary" target="_blank" rel="noopener" href="'+esc(safeUrl(h.sourceUrl))+'">'+(h.sourceUrlKind==="singer"?"افتح صفحة المرنّم في مصدرها":h.linkOnly?("افتحها في مصدرها"+(s.grade==="موثّقة"?" (الكلمات والكوردات الموثّقة)":" (الكلمات)")):"رابط المصدر المعتمد")+"</a>":"")+"</div>"+
    '<div class="toolbar"><span class="key" dir="ltr">'+esc(h.key?transposeKey(h.key,semi):"المفتاح في المصدر")+"</span>"+
    '<button class="btn small" id="downSemi">− نصف درجة</button>'+
    '<button class="btn small" id="upSemi">+ نصف درجة</button>'+
