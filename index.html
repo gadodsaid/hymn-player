@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14532d">
+<meta name="description" content="موسوعة ترانيم إنجيلية للعازف والمرنم: بحث، كلمات وكوردات موثقة المصدر، نقل مفتاح، مكان خاص للمرنم بترتيب وميدلي، آيات مناسبة.">
+<title>مساعد عازف الترانيم</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <img src="icons/icon-192.png" alt="" width="44" height="44">
+    <div>
+      <h1>مساعد عازف الترانيم</h1>
+      <p>موسوعة ترانيم إنجيلية للعازف والمرنّم</p>
+    </div>
+  </div>
+  <button id="installBtn" class="btn gold hidden" type="button">ثبّت التطبيق على الهاتف</button>
+</header>
+
+<nav class="tabs" aria-label="أقسام التطبيق">
+  <button class="tab" data-tab="home" type="button">الرئيسية</button>
+  <button class="tab" data-tab="library" type="button">الموسوعة والبحث</button>
+  <button class="tab" data-tab="singer" type="button">مكان المرنّم</button>
+  <button class="tab" data-tab="verses" type="button">الآيات</button>
+  <button class="tab" data-tab="sources" type="button">مصادر موثوقة</button>
+  <button class="tab" data-tab="add" type="button">أضف ترنيمة</button>
+  <button class="tab" data-tab="backup" type="button">نسخ احتياطي</button>
+</nav>
+
+<main>
+  <!-- شاشة الرئيسية -->
+  <section id="tab-home" class="panel screen">
+    <h2 class="screen-title">ابحث عن ترنيمة</h2>
+    <form id="homeSearchForm" class="bigsearch" role="search">
+      <input id="homeSearchInput" type="search" placeholder="اكتب اسم الترنيمة أو كلمة من كلماتها…" aria-label="بحث في الترانيم">
+      <button class="btn primary big" type="submit">ابحث</button>
+    </form>
+    <p class="muted">البحث بالاسم أو بالكلمات، ويتجاهل الهمزات والتشكيل.</p>
+
+    <h2 class="screen-title">أقسام التطبيق</h2>
+    <div class="sections">
+      <button class="section-card" data-go="library" type="button">
+        <span class="section-icon">📚</span><b>الموسوعة والبحث</b>
+        <span>كل الترانيم، بحث وتصنيفات ومفضلة</span>
+      </button>
+      <button class="section-card highlight" data-go="singer" type="button">
+        <span class="section-icon">🎤</span><b>مكان المرنّم</b>
+        <span>ضع ترانيمك المختارة، ورَ ترتيبها الأفضل واقتراحات الميدلي</span>
+      </button>
+      <button class="section-card" data-go="verses" type="button">
+        <span class="section-icon">📖</span><b>الآيات المناسبة</b>
+        <span>آيات من فاندايك قبل كل ترنيمة وبينها</span>
+      </button>
+      <button class="section-card" data-go="sources" type="button">
+        <span class="section-icon">✅</span><b>مصادر موثوقة</b>
+        <span>مصادر الكوردات المضمونة ودرجة توثيقها</span>
+      </button>
+      <button class="section-card" data-go="add" type="button">
+        <span class="section-icon">➕</span><b>أضف ترنيمة</b>
+        <span>الصقها من زامار أو تسبيحنا بكورداتها</span>
+      </button>
+      <button class="section-card" data-go="backup" type="button">
+        <span class="section-icon">💾</span><b>نسخ احتياطي</b>
+        <span>نزّل بياناتك أو استوردها بدمج دون حذف</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- شاشة الموسوعة والبحث -->
+  <section id="tab-library" class="panel screen">
+    <div class="screen-head">
+      <button class="btn ghost" data-go="home" type="button">→ رجوع للرئيسية</button>
+      <h2>الموسوعة والبحث</h2>
+    </div>
+    <div class="searchbar sticky-search">
+      <input id="searchInput" type="search" placeholder="ابحث بالاسم أو كلمات الترنيمة…" aria-label="بحث">
+      <select id="categoryFilter" aria-label="التصنيف"></select>
+      <label class="check"><input type="checkbox" id="favOnly"> المفضلة فقط</label>
+    </div>
+    <p id="libraryCount" class="muted"></p>
+    <div id="hymnList" class="cards"></div>
+  </section>
+
+  <!-- شاشة الترنيمة -->
+  <section id="tab-hymn" class="panel screen">
+    <div class="screen-head">
+      <button class="btn ghost" id="backBtn" type="button">→ رجوع للموسوعة</button>
+      <button class="btn ghost" data-go="singer" type="button">🎤 مكان المرنّم</button>
+    </div>
+    <div id="hymnDetail"></div>
+  </section>
+
+  <!-- شاشة مكان المرنّم -->
+  <section id="tab-singer" class="panel screen">
+    <div class="screen-head">
+      <button class="btn ghost" data-go="home" type="button">→ رجوع للرئيسية</button>
+      <h2>🎤 مكان المرنّم</h2>
+    </div>
+    <p class="muted">هذا مكانك الخاص: اختر ترانيمك من هنا، ثم رَ ترتيبها الأفضل من الأولى حتى الأخيرة، واقتراحات الميدلي إن وُجدت بين المتتاليات.</p>
+
+    <h3 class="step">١) اختر ترانيمك</h3>
+    <div class="searchbar">
+      <input id="singerSearchInput" type="search" placeholder="ابحث هنا بالاسم أو الكلمات لتختار…" aria-label="بحث لاختيار ترانيم المرنم">
+    </div>
+    <div id="singerPicker" class="cards"></div>
+
+    <h3 class="step">٢) ترانيمك المختارة وترتيبها الأفضل</h3>
+    <div class="row">
+      <button class="btn primary big" id="suggestBtn" type="button">رتّبها لي الترتيب الأفضل واقترح الميدلي</button>
+      <button class="btn" id="copySetlistBtn" type="button">انسخ القائمة مرتبة</button>
+      <button class="btn danger" id="clearSetlistBtn" type="button">فرّغ المختارة</button>
+    </div>
+    <div id="setlistBox"></div>
+
+    <h3 class="step">٣) اقتراحات الميدلي</h3>
+    <div id="medleyBox"></div>
+  </section>
+
+  <!-- شاشة الآيات -->
+  <section id="tab-verses" class="panel screen">
+    <div class="screen-head">
+      <button class="btn ghost" data-go="home" type="button">→ رجوع للرئيسية</button>
+      <h2>الآيات المناسبة للترانيم</h2>
+    </div>
+    <p class="muted">آيات حرفية من ترجمة فاندايك، تُقرأ قبل الترنيمة أو بين الترانيم بحسب تصنيفها.</p>
+    <div id="versesBox"></div>
+  </section>
+
+  <!-- شاشة المصادر -->
+  <section id="tab-sources" class="panel screen">
+    <div class="screen-head">
+      <button class="btn ghost" data-go="home" type="button">→ رجوع للرئيسية</button>
+      <h2>مصادر موثوقة</h2>
+    </div>
+    <p class="muted">الكوردات المضمونة هي الموثّقة من مصدرها فقط، وما عداها مقترح غير مضمون ويُميَّز بوضوح. لا نسخ جماعي من أي مكتبة احترامًا لحقوق النشر.</p>
+    <div id="sourcesBox" class="cards"></div>
+  </section>
+
+  <!-- شاشة الإضافة -->
+  <section id="tab-add" class="panel screen">
+    <div class="screen-head">
+      <button class="btn ghost" data-go="home" type="button">→ رجوع للرئيسية</button>
+      <h2>أضف ترنيمة</h2>
+    </div>
+    <p class="muted">الصق الترنيمة من زامار أو تسبيحنا. الكوردات بين قوسين مثل [Am] قبل الكلمة، أو في سطر فوق سطر الكلمات، وتتحول تلقائيًا فوق الكلمات.</p>
+    <form id="addForm">
+      <label>العنوان <input id="fTitle" required></label>
+      <div class="grid2">
+        <label>التصنيف
+          <select id="fCategory">
+            <option>تسبيح وعبادة</option><option>شكر وحمد</option><option>صلاة وتكريس</option>
+            <option>خلاص ونعمة</option><option>ميلاد</option><option>قيامة</option>
+            <option>أطفال</option><option>مناسبات</option><option>أخرى</option>
+          </select></label>
+        <label>المفتاح الأصلي <input id="fKey" placeholder="Am أو G أو D" required></label>
+        <label>الإيقاع (BPM) <input id="fTempo" type="number" min="30" max="220" value="80"></label>
+        <label>رابط يوتيوب (اختياري) <input id="fYoutube" type="url" placeholder="https://www.youtube.com/watch?v=…"></label>
+        <label>مصدر الكوردات
+          <select id="fSource">
+            <option value="zamar">زامار — موثّقة</option>
+            <option value="praisewithus">سبّح معنا — موثّقة</option>
+            <option value="taranim">ترانيم عربية — موثّقة</option>
+            <option value="chordat">كوردات — أرشيف، تحتاج مراجعة</option>
+            <option value="suggested">مقترحة — غير مضمونة</option>
+          </select></label>
+        <label>رابط المصدر (اختياري) <input id="fSourceUrl" type="url"></label>
+      </div>
+      <label>الكلمات مع الكوردات
+        <textarea id="fLyrics" rows="12" required placeholder="[Am]كلمات الترنيمة هنا"></textarea></label>
+      <p id="addError" class="error hidden"></p>
+      <button class="btn primary" type="submit">احفظ الترنيمة</button>
+    </form>
+  </section>
+
+  <!-- شاشة النسخ الاحتياطي -->
+  <section id="tab-backup" class="panel screen">
+    <div class="screen-head">
+      <button class="btn ghost" data-go="home" type="button">→ رجوع للرئيسية</button>
+      <h2>نسخ احتياطي ومزامنة</h2>
+    </div>
+    <p class="muted">بياناتك محفوظة على هذا الجهاز فقط. نزّل ملفًا شاملًا لنقلها إلى جهاز آخر، والاستيراد يدمج دون حذف الموجود.</p>
+    <div class="row">
+      <button class="btn primary" id="exportBtn" type="button">نزّل نسخة شاملة</button>
+      <button class="btn" id="shareBtn" type="button">شارك النسخة</button>
+      <label class="btn file">استورد وادمج<input id="importFile" type="file" accept="application/json" hidden></label>
+    </div>
+    <p id="backupMsg" class="muted"></p>
+  </section>
+</main>
+
+<footer class="footer">
+  <p>«كُلُّ نَسَمَةٍ فَلْتُسَبِّحِ الرَّبَّ. هَلِّلُويَا.» (المزمور 150: 6 — فاندايك)</p>
+</footer>
+
+<div id="toast" class="toast hidden" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
