@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
 <header class="topbar">
@@ -80,13 +80,13 @@
   <!-- شاشة الموسوعة والبحث -->
   <section id="tab-library" class="panel screen">
     <div class="screen-head">
-      <button class="btn ghost" data-go="home" type="button">→ رجوع للرئيسية</button>
+      <button class="btn ghost" data-back data-fallback="home" type="button">→ رجوع</button>
       <h2>الموسوعة والبحث</h2>
     </div>
     <div class="searchbar sticky-search">
       <input id="searchInput" type="search" placeholder="ابحث بالاسم أو كلمات الترنيمة…" aria-label="بحث">
       <select id="categoryFilter" aria-label="التصنيف"><option value="الكل" selected>الكل</option></select>
-      <select id="occasionFilter" aria-label="المناسبة أو الموضوع"><option value="كل المناسبات" selected>كل المناسبات</option></select>
+      <select id="sourceFilter" aria-label="مصدر الترنيمة"><option value="كل المصادر" selected>كل المصادر</option></select>
       <label class="check"><input type="checkbox" id="favOnly"> المفضّلة فقط</label>
     </div>
     <p id="libraryCount" class="muted">جارٍ تحميل الموسوعة…</p>
@@ -96,7 +96,7 @@
   <!-- شاشة الترنيمة -->
   <section id="tab-hymn" class="panel screen">
     <div class="screen-head">
-      <button class="btn ghost" id="backBtn" type="button">→ رجوع للموسوعة</button>
+      <button class="btn ghost" id="backBtn" data-back data-fallback="library" type="button">→ رجوع</button>
       <button class="btn ghost" data-go="singer" type="button">🎤 مكان المرنّم</button>
     </div>
     <div id="hymnDetail"></div>
@@ -105,7 +105,7 @@
   <!-- شاشة مكان المرنّم -->
   <section id="tab-singer" class="panel screen">
     <div class="screen-head">
-      <button class="btn ghost" data-go="home" type="button">→ رجوع للرئيسية</button>
+      <button class="btn ghost" data-back data-fallback="home" type="button">→ رجوع</button>
       <h2>🎤 مكان المرنّم</h2>
     </div>
     <p class="muted">هذا مكانك الخاص: اختر ترانيمك من هنا، ثم انظر إلى ترتيبها الأفضل من الأولى حتى الأخيرة، واقتراحات الميدلي إن وُجدت بين المتتاليات.</p>
@@ -113,20 +113,20 @@
     <h3 class="step">١) مناسبة الترنيم وموضوعها</h3>
     <div class="searchbar">
       <label>مناسبة الترنيم
-        <input id="meetingOccasion" list="occasionOptions" value="اجتماع عبادة" aria-label="مناسبة الترنيم" placeholder="ابحث أو اختر مناسبة…" autocomplete="off">
-        <datalist id="occasionOptions"><option value="اجتماع عبادة"></option><option value="اجتماع تسبيح"></option><option value="اجتماع صلاة"></option><option value="اجتماع دراسة كتاب"></option><option value="اجتماع شباب"></option><option value="اجتماع شبيبة"></option><option value="اجتماع إعدادي وثانوي"></option><option value="اجتماع سيدات"></option><option value="اجتماع رجال"></option><option value="اجتماع أسرة وعائلات"></option><option value="اجتماع أطفال"></option><option value="مدارس الأحد"></option><option value="انتعاشية"></option><option value="خلوة روحية"></option><option value="مؤتمر خدّام"></option><option value="مؤتمر شباب"></option><option value="مؤتمر سيدات"></option><option value="مؤتمر عائلات"></option><option value="مؤتمر عام"></option><option value="عشاء الرب"></option><option value="معمودية"></option><option value="عرس"></option><option value="خطوبة"></option><option value="جنازة"></option><option value="تعزية"></option><option value="رأس السنة"></option><option value="عيد الميلاد"></option><option value="أسبوع الآلام"></option><option value="عيد القيامة"></option><option value="عيد العنصرة"></option><option value="عيد الشكر"></option><option value="كرازة وإرسالية"></option><option value="تدشين ورسامة"></option><option value="مجموعة صغيرة واجتماع بيت"></option><option value="اجتماع كرازي"></option><option value="سهرة تسبيح"></option><option value="ليلة صلاة وصوم"></option><option value="تكريس أطفال"></option><option value="أحد الشعانين"></option><option value="صلاة من أجل البلد"></option><option value="مناسبة عائلية"></option></datalist>
+        <input class="choice-search" id="meetingOccasionSearch" type="search" placeholder="اكتب للبحث في المناسبات…" aria-label="اكتب للبحث في المناسبات…" autocomplete="off">
+        <select id="meetingOccasion" aria-label="مناسبة الترنيم"><option value="اجتماع عبادة" selected>اجتماع عبادة</option><option value="اجتماع تسبيح">اجتماع تسبيح</option><option value="اجتماع صلاة">اجتماع صلاة</option><option value="اجتماع دراسة كتاب">اجتماع دراسة كتاب</option><option value="اجتماع شباب">اجتماع شباب</option><option value="اجتماع شبيبة">اجتماع شبيبة</option><option value="اجتماع إعدادي وثانوي">اجتماع إعدادي وثانوي</option><option value="اجتماع سيدات">اجتماع سيدات</option><option value="اجتماع رجال">اجتماع رجال</option><option value="اجتماع أسرة وعائلات">اجتماع أسرة وعائلات</option><option value="اجتماع أطفال">اجتماع أطفال</option><option value="مدارس الأحد">مدارس الأحد</option><option value="انتعاشية">انتعاشية</option><option value="خلوة روحية">خلوة روحية</option><option value="مؤتمر خدّام">مؤتمر خدّام</option><option value="مؤتمر شباب">مؤتمر شباب</option><option value="مؤتمر سيدات">مؤتمر سيدات</option><option value="مؤتمر عائلات">مؤتمر عائلات</option><option value="مؤتمر عام">مؤتمر عام</option><option value="عشاء الرب">عشاء الرب</option><option value="معمودية">معمودية</option><option value="عرس">عرس</option><option value="خطوبة">خطوبة</option><option value="جنازة">جنازة</option><option value="تعزية">تعزية</option><option value="رأس السنة">رأس السنة</option><option value="عيد الميلاد">عيد الميلاد</option><option value="أسبوع الآلام">أسبوع الآلام</option><option value="عيد القيامة">عيد القيامة</option><option value="عيد العنصرة">عيد العنصرة</option><option value="عيد الشكر">عيد الشكر</option><option value="كرازة وإرسالية">كرازة وإرسالية</option><option value="تدشين ورسامة">تدشين ورسامة</option><option value="مجموعة صغيرة واجتماع بيت">مجموعة صغيرة واجتماع بيت</option><option value="اجتماع كرازي">اجتماع كرازي</option><option value="سهرة تسبيح">سهرة تسبيح</option><option value="ليلة صلاة وصوم">ليلة صلاة وصوم</option><option value="تكريس أطفال">تكريس أطفال</option><option value="أحد الشعانين">أحد الشعانين</option><option value="صلاة من أجل البلد">صلاة من أجل البلد</option><option value="مناسبة عائلية">مناسبة عائلية</option></select>
       </label>
       <label>موضوع الترانيم
-        <input id="meetingTopic" list="topicOptions" value="الكل" aria-label="موضوع الترانيم" placeholder="ابحث أو اختر موضوعًا…" autocomplete="off">
-        <datalist id="topicOptions"><option value="الكل"></option><option value="تسبيح"></option><option value="عبادة"></option><option value="سجود"></option><option value="شكر وحمد"></option><option value="فرح"></option><option value="صلاة"></option><option value="توبة وغفران"></option><option value="تكريس"></option><option value="إيمان وثقة"></option><option value="خلاص ونعمة"></option><option value="الصليب"></option><option value="القيامة"></option><option value="الميلاد"></option><option value="الروح القدس"></option><option value="رعاية الرب"></option><option value="سلام وراحة"></option><option value="شفاء"></option><option value="انتظار الرب"></option><option value="الحرب الروحية"></option><option value="الغربة والحنين"></option><option value="بركة للبلد"></option><option value="نظم المزامير"></option><option value="تراث"></option><option value="أطفال"></option><option value="محبة الله"></option><option value="حضور الرب"></option><option value="مجيء الرب"></option><option value="كلمة الله"></option><option value="آيات ملحّنة"></option><option value="حماية واتكال"></option><option value="تعزية في الضيق"></option><option value="خدمة وكرازة"></option><option value="كنيسة ووحدة"></option><option value="أسرة"></option><option value="قداسة وتلمذة"></option><option value="حرية وتحرير"></option></datalist>
+        <input class="choice-search" id="meetingTopicSearch" type="search" placeholder="اكتب للبحث في المواضيع…" aria-label="اكتب للبحث في المواضيع…" autocomplete="off">
+        <select id="meetingTopic" aria-label="موضوع الترانيم"><option value="الكل" selected>الكل</option><option value="تسبيح">تسبيح</option><option value="عبادة">عبادة</option><option value="سجود">سجود</option><option value="شكر وحمد">شكر وحمد</option><option value="فرح">فرح</option><option value="صلاة">صلاة</option><option value="توبة وغفران">توبة وغفران</option><option value="تكريس">تكريس</option><option value="إيمان وثقة">إيمان وثقة</option><option value="خلاص ونعمة">خلاص ونعمة</option><option value="الصليب">الصليب</option><option value="القيامة">القيامة</option><option value="الميلاد">الميلاد</option><option value="الروح القدس">الروح القدس</option><option value="رعاية الرب">رعاية الرب</option><option value="سلام وراحة">سلام وراحة</option><option value="شفاء">شفاء</option><option value="انتظار الرب">انتظار الرب</option><option value="الحرب الروحية">الحرب الروحية</option><option value="الغربة والحنين">الغربة والحنين</option><option value="بركة للبلد">بركة للبلد</option><option value="نظم المزامير">نظم المزامير</option><option value="تراث">تراث</option><option value="أطفال">أطفال</option><option value="محبة الله">محبة الله</option><option value="حضور الرب">حضور الرب</option><option value="مجيء الرب">مجيء الرب</option><option value="كلمة الله">كلمة الله</option><option value="آيات ملحّنة">آيات ملحّنة</option><option value="حماية واتكال">حماية واتكال</option><option value="تعزية في الضيق">تعزية في الضيق</option><option value="خدمة وكرازة">خدمة وكرازة</option><option value="كنيسة ووحدة">كنيسة ووحدة</option><option value="أسرة">أسرة</option><option value="قداسة وتلمذة">قداسة وتلمذة</option><option value="حرية وتحرير">حرية وتحرير</option></select>
       </label>
       <label>المرنّم أو الفريق
-        <input id="meetingSinger" list="singerOptions" value="" aria-label="المرنّم أو الفريق" placeholder="كل المرنّمين والفرق — ابحث بالاسم…" autocomplete="off">
-        <datalist id="singerOptions"><option value="فريق ألحان الرجاء"></option><option value="فريق الحياة الأفضل"></option><option value="فريق التسبيح"></option><option value="فريق أنهار الحياة"></option><option value="فريق كنيسة قصر الدوبارة"></option></datalist>
+        <input class="choice-search" id="meetingSingerSearch" type="search" placeholder="اكتب للبحث في المرنّمين والفرق…" aria-label="اكتب للبحث في المرنّمين والفرق…" autocomplete="off">
+        <select id="meetingSinger" aria-label="المرنّم أو الفريق"><option value="" selected>كل المرنّمين والفرق</option><option value="فريق ألحان الرجاء">فريق ألحان الرجاء</option><option value="فريق الحياة الأفضل">فريق الحياة الأفضل</option><option value="فريق التسبيح">فريق التسبيح</option><option value="فريق أنهار الحياة">فريق أنهار الحياة</option><option value="فريق كنيسة قصر الدوبارة">فريق كنيسة قصر الدوبارة</option></select>
       </label>
       <button class="btn primary big" id="suggestHymnsBtn" type="button">اقترح لي ترانيم</button>
     </div>
-    <p class="muted">اكتب في أي قائمة للبحث فيها، أو اختر منها. الاقتراحات من الموسوعة بحسب المناسبة والموضوع والمرنّم أو الفريق، وعدد الترانيم المنسوبة ظاهر بجانب الاسم. اختر منها إن أردت، أو اختر بنفسك من البحث في الأسفل.</p>
+    <p class="muted">اضغط أي قائمة لتظهر خياراتها وتختار منها، أو اكتب في خانة البحث فوقها لتصفية الخيارات. الاقتراحات من الموسوعة بحسب المناسبة والموضوع والمرنّم أو الفريق، وعدد الترانيم المنسوبة ظاهر بجانب الاسم. اختر منها إن أردت، أو اختر بنفسك من البحث في الأسفل.</p>
     <div id="suggestionBox" class="cards"></div>
 
     <h3 class="step">٢) أو اختر ترانيمك بنفسك</h3>
@@ -150,7 +150,7 @@
   <!-- شاشة الآيات -->
   <section id="tab-verses" class="panel screen">
     <div class="screen-head">
-      <button class="btn ghost" data-go="home" type="button">→ رجوع للرئيسية</button>
+      <button class="btn ghost" data-back data-fallback="home" type="button">→ رجوع</button>
       <h2>الآيات المناسبة للترانيم</h2>
     </div>
     <p class="muted">آيات حرفية من ترجمة فاندايك، تُقرأ قبل الترنيمة أو بين الترانيم بحسب تصنيفها.</p>
@@ -160,7 +160,7 @@
   <!-- شاشة المصادر -->
   <section id="tab-sources" class="panel screen">
     <div class="screen-head">
-      <button class="btn ghost" data-go="home" type="button">→ رجوع للرئيسية</button>
+      <button class="btn ghost" data-back data-fallback="home" type="button">→ رجوع</button>
       <h2>مصادر موثوقة</h2>
     </div>
     <p class="muted">كل ترنيمة موسومة بمصدرها ودرجة توثيق كورداتها: الموثّقة من مصدرها مضمونة، والمقترحة غير مضمونة وتُميَّز بوضوح، وغير المشاع برابط يوصل إليها في مصدرها. لا نسخ جماعي من أي مكتبة احترامًا لحقوق النشر.</p>
@@ -170,7 +170,7 @@
   <!-- شاشة الإضافة -->
   <section id="tab-add" class="panel screen">
     <div class="screen-head">
-      <button class="btn ghost" data-go="home" type="button">→ رجوع للرئيسية</button>
+      <button class="btn ghost" data-back data-fallback="home" type="button">→ رجوع</button>
       <h2>أضف ترنيمة</h2>
     </div>
     <p class="muted">الصق الترنيمة من زامار أو تسبيحنا. الكوردات بين قوسين مثل [Am] قبل الكلمة، أو في سطر فوق سطر الكلمات، وتتحوّل تلقائيًا فوق الكلمات.</p>
@@ -192,6 +192,10 @@
             <option value="praisewithus">سبّح معنا — موثّقة</option>
             <option value="taranim">ترانيم عربية — موثّقة</option>
             <option value="chordat">كوردات — أرشيف، تحتاج مراجعة</option>
+            <option value="tasbe7na">تسبيحنا — كلمات وعرض</option>
+            <option value="arabicbible">صوتيات الخدمة العربية — إحالة</option>
+            <option value="annamu">النمو في المسيح — إحالة</option>
+            <option value="almsa">اللمسة الشافية — إحالة</option>
             <option value="suggested">مقترحة — غير مضمونة</option>
           </select></label>
         <label>رابط المصدر (اختياري) <input id="fSourceUrl" type="url"></label>
@@ -206,7 +210,7 @@
   <!-- شاشة النسخ الاحتياطي -->
   <section id="tab-backup" class="panel screen">
     <div class="screen-head">
-      <button class="btn ghost" data-go="home" type="button">→ رجوع للرئيسية</button>
+      <button class="btn ghost" data-back data-fallback="home" type="button">→ رجوع</button>
       <h2>نسخ احتياطي ومزامنة</h2>
     </div>
     <p class="muted">بياناتك محفوظة على هذا الجهاز فقط. نزّل ملفًا شاملًا لنقلها إلى جهاز آخر، والاستيراد يدمج دون حذف الموجود.</p>
@@ -225,6 +229,6 @@
 </footer>
 
 <div id="toast" class="toast hidden" role="status"></div>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 "use strict";
-const CACHE = "hymn-player-v9";
-const ASSETS = ["./", "index.html", "styles.css?v=9", "app.js?v=9", "library.json?v=9", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
+const CACHE = "hymn-player-v11";
+const ASSETS = ["./", "index.html", "styles.css?v=11", "app.js?v=11", "library.json?v=11", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(ASSETS.map(a => c.add(a)))).then(() => self.skipWaiting()));
 });
@@ -15,6 +15,14 @@ self.addEventListener("fetch", e => {
       if (res.ok && new URL(e.request.url).origin === location.origin)
         caches.open(CACHE).then(c => c.put(e.request, copy));
       return res;
-    }).catch(() => caches.match(e.request).then(hit => hit || caches.match("index.html")))
+    }).catch(async () => {
+      const hit = await caches.match(e.request, {ignoreSearch: true});
+      if (hit) return hit;
+      if (e.request.mode === "navigate") {
+        const shell = await caches.match("index.html", {ignoreSearch: true});
+        if (shell) return shell;
+      }
+      return new Response("", {status: 504, statusText: "Offline"});
+    })
   );
 });
