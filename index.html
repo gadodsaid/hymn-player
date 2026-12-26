@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
 <header class="topbar">
@@ -85,11 +85,11 @@
     </div>
     <div class="searchbar sticky-search">
       <input id="searchInput" type="search" placeholder="ابحث بالاسم أو كلمات الترنيمة…" aria-label="بحث">
-      <select id="categoryFilter" aria-label="التصنيف"></select>
-      <select id="occasionFilter" aria-label="المناسبة أو الموضوع"></select>
+      <select id="categoryFilter" aria-label="التصنيف"><option value="الكل" selected>الكل</option></select>
+      <select id="occasionFilter" aria-label="المناسبة أو الموضوع"><option value="كل المناسبات" selected>كل المناسبات</option></select>
       <label class="check"><input type="checkbox" id="favOnly"> المفضلة فقط</label>
     </div>
-    <p id="libraryCount" class="muted"></p>
+    <p id="libraryCount" class="muted">جارٍ تحميل الموسوعة…</p>
     <div id="hymnList" class="cards"></div>
   </section>
 
@@ -113,13 +113,13 @@
     <h3 class="step">١) مناسبة الترنيم وموضوعها</h3>
     <div class="searchbar">
       <label>مناسبة الترنيم
-        <select id="meetingOccasion" aria-label="مناسبة الترنيم"></select>
+        <select id="meetingOccasion" aria-label="مناسبة الترنيم"><option value="اجتماع عبادي" selected>اجتماع عبادي</option><option value="اجتماع صلاة">اجتماع صلاة</option><option value="انتعاشية">انتعاشية</option><option value="مؤتمر خدام">مؤتمر خدام</option><option value="مؤتمر شباب">مؤتمر شباب</option><option value="اجتماع أطفال">اجتماع أطفال</option><option value="عشاء الرب">عشاء الرب</option><option value="عرس">عرس</option><option value="جنازة">جنازة</option><option value="رأس السنة">رأس السنة</option><option value="عيد الميلاد">عيد الميلاد</option><option value="عيد القيامة">عيد القيامة</option></select>
       </label>
       <label>موضوع الترانيم
-        <select id="meetingTopic" aria-label="موضوع الترانيم"></select>
+        <select id="meetingTopic" aria-label="موضوع الترانيم"><option value="الكل" selected>الكل</option><option value="تسبيح">تسبيح</option><option value="سجود">سجود</option><option value="شكر">شكر</option><option value="إيمان">إيمان</option><option value="توبة">توبة</option><option value="تكريس">تكريس</option><option value="خلاص ونعمة">خلاص ونعمة</option><option value="صلاة">صلاة</option><option value="فرح">فرح</option><option value="سلام">سلام</option></select>
       </label>
       <label>المرنّم أو الفريق
-        <select id="meetingSinger" aria-label="المرنم أو الفريق"></select>
+        <select id="meetingSinger" aria-label="المرنم أو الفريق"><option value="" selected>كل المرنمين والفرق</option></select>
       </label>
       <button class="btn primary big" id="suggestHymnsBtn" type="button">اقترح لي ترانيم</button>
     </div>
@@ -222,6 +222,6 @@
 </footer>
 
 <div id="toast" class="toast hidden" role="status"></div>
-<script src="app.js"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

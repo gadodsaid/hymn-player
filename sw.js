@@ -1,6 +1,6 @@
 "use strict";
-const CACHE = "hymn-player-v5";
-const ASSETS = ["./", "index.html", "styles.css", "app.js", "library.json", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
+const CACHE = "hymn-player-v6";
+const ASSETS = ["./", "index.html", "styles.css?v=6", "app.js?v=6", "library.json?v=6", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(ASSETS.map(a => c.add(a)))).then(() => self.skipWaiting()));
 });
@@ -10,11 +10,11 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   e.respondWith(
-    caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
+    fetch(e.request).then(res => {
       const copy = res.clone();
-      if (new URL(e.request.url).origin === location.origin)
+      if (res.ok && new URL(e.request.url).origin === location.origin)
         caches.open(CACHE).then(c => c.put(e.request, copy));
       return res;
-    }).catch(() => caches.match("index.html")))
+    }).catch(() => caches.match(e.request).then(hit => hit || caches.match("index.html")))
   );
 });

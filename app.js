@@ -285,16 +285,21 @@ let customHymns=(store.get("hymns",[])||[]).filter(h=>h&&h.id&&!/^(ps\d+|lib\d+|
   &&!isExcluded(h.title)&&!(h.lines||[]).some(l=>isExcluded(l.text)));
 let hymns=[...customHymns,...STARTER];
 function refreshHymns(){hymns=[...customHymns,...STARTER,...LIBRARY];}
+let libraryLoaded=false;
 async function loadLibrary(){
-  try{
-    const res=await fetch("library.json");
-    if(res.ok){LIBRARY=buildLibrary(await res.json());refreshHymns();
+  for(let attempt=0;attempt<2&&!libraryLoaded;attempt++){
+    try{
+      const res=await fetch("library.json?v=6",{cache:"no-cache"});
+      if(!res.ok)throw new Error("library "+res.status);
+      LIBRARY=buildLibrary(await res.json());libraryLoaded=true;refreshHymns();
       setlist=setlist.filter(id=>hymns.some(h=>h.id===id));
       renderLibrary();renderSources();renderMeetingOptions();
       const m=location.hash.match(/^#\/hymn\/(.+)$/);
       if(m&&hymns.some(h=>h.id===m[1]))openHymn(m[1],true);
+    }catch(e){
+      if(attempt===1){const c=$("#libraryCount");if(c)c.textContent="تعذّر تحميل مكتبة الترانيم كاملة — المعروض الآن "+hymns.length+" ترنيمة محفوظة على الجهاز. تحقق من الاتصال ثم حدّث الصفحة.";}
     }
-  }catch(e){}
+  }
 }
 let favorites=new Set(store.get("favorites",[]));
 let setlist=store.get("setlist",[]).filter(id=>hymns.some(h=>h.id===id));
@@ -339,18 +344,21 @@ $("#homeSearchForm").addEventListener("submit",e=>{
 function renderCategories(){
   const cats=["الكل",...new Set(hymns.map(h=>h.category))];
   const cur=$("#categoryFilter").value;
-  $("#categoryFilter").innerHTML=cats.map(c=>'<option>'+esc(c)+"</option>").join("");
-  if(cats.includes(cur))$("#categoryFilter").value=cur;
+  $("#categoryFilter").innerHTML=cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+"</option>").join("");
+  $("#categoryFilter").value=cats.includes(cur)?cur:"الكل";
   const occs=["كل المناسبات",...new Set(hymns.map(h=>h.occasion).filter(Boolean))].sort((a,b)=>a==="كل المناسبات"?-1:b==="كل المناسبات"?1:a.localeCompare(b,"ar"));
   const curO=$("#occasionFilter").value;
-  $("#occasionFilter").innerHTML=occs.map(c=>'<option>'+esc(c)+"</option>").join("");
-  if(occs.includes(curO))$("#occasionFilter").value=curO;
+  $("#occasionFilter").innerHTML=occs.map(c=>'<option value="'+esc(c)+'">'+esc(c)+"</option>").join("");
+  $("#occasionFilter").value=occs.includes(curO)?curO:"كل المناسبات";
 }
 function renderLibrary(){
   renderCategories();
   const q=$("#searchInput").value.trim(),cat=$("#categoryFilter").value,fav=$("#favOnly").checked;
   const list=searchHymns(hymns,q,cat,fav?favorites:null,$("#occasionFilter").value).sort((a,b)=>a.title<b.title?-1:a.title>b.title?1:0);
-  $("#libraryCount").textContent=q?("نتائج البحث عن «"+q+"»: "+list.length+" ترنيمة"):(list.length+" ترنيمة");
+  const unfiltered=!q&&(!cat||cat==="الكل")&&(!$("#occasionFilter").value||$("#occasionFilter").value==="كل المناسبات")&&!fav;
+  $("#libraryCount").textContent=!libraryLoaded?"جارٍ تحميل الموسوعة…":
+    q?("نتائج البحث عن «"+q+"»: "+list.length+" ترنيمة من أصل "+hymns.length):
+    unfiltered?(hymns.length+" ترنيمة"):(list.length+" ترنيمة من أصل "+hymns.length);
   $("#hymnList").innerHTML=list.slice(0,150).map(h=>
     '<article class="card"><h3>'+esc(h.title)+"</h3>"+
     '<p class="meta"><span class="badge cat">'+esc(h.category)+'</span> '+keyTempo(h)+"</p>"+
@@ -456,18 +464,18 @@ function toggleChosen(id){
 
 function renderMeetingOptions(){
   const occ=$("#meetingOccasion"),top=$("#meetingTopic"),sin=$("#meetingSinger");
-  if(!occ||occ.options.length&&sin.options.length>1)return;
+  if(!occ||!top||!sin)return;
   const curO=occ.value,curT=top.value,curS=sin.value;
-  occ.innerHTML=MEETING_OCCASIONS.map(o=>'<option>'+esc(o)+"</option>").join("");
-  top.innerHTML=MEETING_TOPICS.map(o=>'<option>'+esc(o)+"</option>").join("");
+  occ.innerHTML=MEETING_OCCASIONS.map(o=>'<option value="'+esc(o)+'">'+esc(o)+"</option>").join("");
+  top.innerHTML=MEETING_TOPICS.map(o=>'<option value="'+esc(o)+'">'+esc(o)+"</option>").join("");
   const counts={};hymns.forEach(h=>{if(h.singer)counts[h.singer]=(counts[h.singer]||0)+1;});
   const named=NAMED_SINGERS.filter(n=>counts[n]);
   const others=Object.keys(counts).filter(n=>!NAMED_SINGERS.includes(n)).sort((a,b)=>counts[b]-counts[a]).slice(0,60);
   sin.innerHTML='<option value="">كل المرنمين والفرق</option>'+
     [...named,...others].map(n=>'<option value="'+esc(n)+'">'+esc(n)+" ("+counts[n]+")</option>").join("");
-  if(MEETING_OCCASIONS.includes(curO))occ.value=curO;
-  if(MEETING_TOPICS.includes(curT))top.value=curT;
-  if(curS)sin.value=curS;
+  occ.value=MEETING_OCCASIONS.includes(curO)?curO:MEETING_OCCASIONS[0];
+  top.value=MEETING_TOPICS.includes(curT)?curT:MEETING_TOPICS[0];
+  sin.value=[...sin.options].some(o=>o.value===curS)?curS:"";
 }
 function renderSuggestions(){
   renderMeetingOptions();
@@ -629,7 +637,7 @@ $("#importFile").addEventListener("change",async e=>{
 let deferredInstall=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("#installBtn").classList.remove("hidden");});
 $("#installBtn").onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("#installBtn").classList.add("hidden");};
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
 
 renderLibrary();renderSources();renderMeetingOptions();renderVerses();loadLibrary();
 (function(){
