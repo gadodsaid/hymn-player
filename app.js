@@ -2,7 +2,7 @@
 /* مساعد عازف الترانيم — نسخة مستقلة قابلة للتثبيت */
 const NOTES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 const FLAT = {Db:"C#",Eb:"D#",Gb:"F#",Ab:"G#",Bb:"A#"};
-const BANNED = ["العذراء","عذراء","العدرا","القديسين","قديسين","القديسة","القديس","شفاعة","شفاعات","أم النور","والدة الإله","مريم العذراء","أم المخلص","البتول","مديح","ave maria","hail mary","virgin mary","our lady"];
+const BANNED = ["العذراء","عذراء","العدرا","عدرا","القديسين","قديسين","القديسة","قديسة","القديس","شفاعة","شفاعتك","شفيعة","أم النور","والدة الإله","أم الله","مريم العذراء","أم المخلص","البتول","بتول","الأنبا","انبا","ذكصولوجية","مارجرجس","مارمينا","البابا شنودة","افرحي يا مريم","السلام لك يا مريم","أمنا مريم","طوباك يا مريم","طوباكي يا مريم","يا مريم البكر","يا مريم يا أمنا","مجد مريم","في حضن مريم","شكرا يا مريم","ave maria","hail mary","virgin mary","our lady"];
 const SOURCES = [
  {id:"zamar",name:"زامار",url:"https://zamarapp.com/",role:"الكوردات المضمونة ونقل المفتاح",grade:"موثّقة",cls:"verified",search:"https://zamarapp.com/",searchQuery:false},
  {id:"praisewithus",name:"سبّح معنا",url:"https://www.praisewithus.com/",role:"مقارنة وتحقّق — كلمات وكوردات PDF بإذن أصحاب الترانيم",grade:"موثّقة",cls:"verified",search:"https://www.praisewithus.com/?s=",searchQuery:true},
@@ -58,7 +58,7 @@ const SRC_URL={
    كلمة لاتينية عابرة في عنوان عربي (Medley أو mp4 أو اسم فريق) لا تحذف الترنيمة. */
 function isArabicText(text){
   const t=String(text||"");
-  if(/باللغة\s+(?:الانكليزية|الإنجليزية|الكلدانية)|باللهجة\s+التركية|تركية\s+مترجمة|\(كردي\)|[ەۆێڕڵ]/.test(t))return false;
+  if(/باللغة\s+(?:الانكليزية|الإنجليزية|الكلدانية)|باللهجة\s+التركية|تركية\s+مترجمة|\((?:كردي|كوردي)\)|[ەۆێڕڵ]/.test(t))return false;
   let ar=0,lat=0;
   for(const w of t.split(/\s+/)){
     if(/[\u0621-\u064A\u066E-\u06D3]/.test(w))ar++;
@@ -111,9 +111,11 @@ function transposeChord(chord,semi){
   return out;
 }
 function transposeKey(key,semi){return transposeChord(key,semi);}
+let BANNED_RE=null;
 function isExcluded(text){
-  const t=String(text||"");
-  return BANNED.some(w=>t.includes(w));
+  if(!BANNED_RE)BANNED_RE=BANNED.map(w=>new RegExp("(^|\\s|يا)"+normAr(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(\\s|$)"));
+  const t=normAr(text);
+  return BANNED_RE.some(re=>re.test(t));
 }
 const FLOW={"تسبيح وعبادة":1,"شكر وحمد":2,"ميلاد":2,"قيامة":2,"أطفال":3,"خلاص ونعمة":4,"مناسبات":4,"أخرى":5,"صلاة وتكريس":6};
 function keyDistance(a,b){
@@ -179,10 +181,13 @@ function parseLyrics(raw){
   return lines;
 }
 function normAr(t){
-  return String(t||"")
-    .replace(/[\u064B-\u0652\u0640]/g,"")
-    .replace(/[إأآا]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
-    .replace(/ؤ/g,"و").replace(/ئ/g,"ي").trim().toLowerCase();
+  return String(t||"").normalize("NFC")
+    .replace(/[\u064B-\u065F\u0670\u0640\u200B-\u200D\uFEFF]/g,"")
+    .replace(/[إأآٱا]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
+    .replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ء/g,"")
+    .replace(/ک/g,"ك").replace(/ی/g,"ي")
+    .replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-0x660))
+    .replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim().toLowerCase();
 }
 function searchText(h){
   if(!h._s)h._s=normAr([h.title,h.category,h.occasion||"",h.keywords||"",
@@ -190,12 +195,14 @@ function searchText(h){
   return h._s;
 }
 function tokenSet(text){
-  const set=new Set();set.pref=new Set();
+  const set=new Set();set.pref=new Set();set.del=new Set();
   for(const tok of String(text||"").split(/\s+/)){
     if(!tok)continue;
-    for(const v of [tok,tok.replace(/^و/,""),tok.replace(/^ال/,""),tok.replace(/^وال/,"")]){
+    for(const v of [tok,tok.replace(/^و/,""),tok.replace(/^ال/,""),tok.replace(/^وال/,""),stripAffix(tok)]){
+      if(!v)continue;
       set.add(v);
       for(let i=4;i<v.length;i++)set.pref.add(v.slice(0,i));
+      if(v.length>=5)for(let i=0;i<v.length;i++)set.del.add(v.slice(0,i)+v.slice(i+1));
     }
   }
   return set;
@@ -208,15 +215,59 @@ function hymnTokens(h){
   if(h._excluded===undefined)h._excluded=isExcluded(h.title)||!isArabicHymn(h);
   return h;
 }
+const DIALECT={"علشان":["عشان","لاجل"],"عشان":["علشان"],"ازاي":["كيف"],"كده":["هيك","كدا"],"كدا":["كده"],"مش":["مو"],"مو":["مش"],"عايز":["بدي","اريد"],"بدي":["عايز","اريد"],"دلوقتي":["هلا","الان"],"هلا":["دلوقتي","الان"],"اوي":["كتير"],"كتير":["اوي"],"اللي":["الذي"],"ده":["هذا"],"دي":["هذه"],"كمان":["ايضا"],"لسه":["بعد"],"عشانك":["لاجلك"]};
+function stripAffix(w){
+  let v=w.replace(/^(وال|بال|فال|كال|لل|ال|و|ب|ل|ف)/,"");
+  v=v.replace(/(ني|نا|ها|هم|كم|كن|ه|ك|ي)$/,"");
+  return v.length>=2?v:w;
+}
+function edit1(a,b){
+  if(Math.abs(a.length-b.length)>1)return false;
+  let i=0,j=0,diff=0;
+  while(i<a.length&&j<b.length){
+    if(a[i]===b[j]){i++;j++;}
+    else{diff++;if(diff>1)return false;
+      if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++;}}
+  }
+  return diff+(a.length-i)+(b.length-j)<=1;
+}
+function wordScore(word,tokens,text){
+  if(tokens.has(word))return 3;
+  const bare=stripAffix(word);
+  if(bare!==word&&tokens.has(bare))return 3;
+  for(const syn of DIALECT[word]||[])if(tokens.has(syn)||text.includes(syn))return 2;
+  if(text.includes(word))return 2;
+  if(word.length>=5&&tokens.del){
+    if(tokens.del.has(word))return 1;
+    for(let i=0;i<word.length;i++){
+      const d=word.slice(0,i)+word.slice(i+1);
+      if(tokens.has(d)||tokens.del.has(d))return 1;
+    }
+  }
+  return 0;
+}
 function searchHymns(list,q,cat,favIds,occasion,source){
   const nq=normAr(q),words=nq?nq.split(/\s+/).filter(Boolean):[];
-  return (list||[]).filter(h=>
+  const base=(list||[]).filter(h=>
     (!cat||cat==="الكل"||h.category===cat)&&
     (!occasion||occasion==="كل المناسبات"||h.occasion===occasion)&&
     (!source||source==="كل المصادر"||h.source===source)&&
     (!favIds||favIds.has(h.id))&&
-    !isExcluded(h.title)&&isArabicHymn(h)&&
-    words.every(w=>searchText(h).includes(w)));
+    !(h._excluded!==undefined?h._excluded:(h._excluded=isExcluded(h.title)||!isArabicHymn(h))));
+  if(!words.length)return base;
+  const scored=[];
+  for(const h of base){
+    const text=searchText(h);
+    if(words.every(w=>text.includes(w))){scored.push({h,score:words.length*3,full:true});continue;}
+    hymnTokens(h);
+    let score=0,matched=0;
+    for(const w of words){const sc=wordScore(w,h._tok,text);score+=sc;if(sc>0)matched++;}
+    if(matched===words.length)scored.push({h,score,full:true});
+    else if(words.length>=4&&matched>=Math.max(3,Math.ceil(words.length*2/3)))scored.push({h,score,full:false});
+  }
+  const full=scored.filter(x=>x.full);
+  const use=full.length?full:scored;
+  return use.sort((a,b)=>b.score-a.score||(a.h.title<b.h.title?-1:a.h.title>b.h.title?1:0)).map(x=>x.h);
 }
 const SCREENS=["home","library","hymn","singer","verses","sources","add","backup"];
 function hymnPlainText(h,semi,withChords){
@@ -439,7 +490,7 @@ let libraryLoaded=false;
 async function loadLibrary(){
   for(let attempt=0;attempt<2&&!libraryLoaded;attempt++){
     try{
-      const res=await fetch("library.json?v=13",{cache:"no-cache"});
+      const res=await fetch("library.json?v=14",{cache:"no-cache"});
       if(!res.ok)throw new Error("library "+res.status);
       LIBRARY=buildLibrary(await res.json());libraryLoaded=true;refreshHymns();
       setlist=setlist.filter(id=>hymns.some(h=>h.id===id));
@@ -585,7 +636,7 @@ function renderCategories(){
 function renderLibrary(){
   renderCategories();
   const q=$("#searchInput").value.trim(),cat=$("#categoryFilter").value,fav=$("#favOnly").checked,src=$("#sourceFilter").value;
-  const list=searchHymns(hymns,q,cat,fav?favorites:null,null,src).sort((a,b)=>a.title<b.title?-1:a.title>b.title?1:0);
+  const found=searchHymns(hymns,q,cat,fav?favorites:null,null,src);const list=q?found:found.sort((a,b)=>a.title<b.title?-1:a.title>b.title?1:0);
   const unfiltered=!q&&(!cat||cat==="الكل")&&(!src||src==="كل المصادر")&&!fav;
   $("#libraryCount").textContent=!libraryLoaded?"جارٍ تحميل الموسوعة…":
     q?("نتائج البحث عن «"+q+"»: "+list.length+" ترنيمة من أصل "+hymns.length):
@@ -766,7 +817,7 @@ function renderSuggestions(){
 $("#suggestHymnsBtn").onclick=renderSuggestions;
 function renderSingerPicker(){
   const q=$("#singerSearchInput").value.trim();
-  const list=searchHymns(hymns,q,"الكل",null).sort((a,b)=>a.title<b.title?-1:a.title>b.title?1:0);
+  const found=searchHymns(hymns,q,"الكل",null);const list=q?found:found.sort((a,b)=>a.title<b.title?-1:a.title>b.title?1:0);
   $("#singerPicker").innerHTML=list.slice(0,150).map(h=>{
     const chosen=setlist.includes(h.id),pos=setlist.indexOf(h.id);
     return '<article class="card'+(chosen?" chosen":"")+'"><h3>'+esc(h.title)+"</h3>"+
