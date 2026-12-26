@@ -14,7 +14,7 @@
 <body>
 <header class="topbar">
   <div class="brand">
-    <img src="icons/icon-192.png" alt="" width="44" height="44">
+    <img src="icons/icon-192.png" alt="شعار S.R.S" width="52" height="52">
     <div>
       <h1>مساعد عازف الترانيم</h1>
       <p>موسوعة ترانيم إنجيلية للعازف والمرنّم</p>
@@ -36,6 +36,10 @@
 <main>
   <!-- شاشة الرئيسية -->
   <section id="tab-home" class="panel screen">
+    <figure class="hero-logo">
+      <img src="icons/icon-512.png" alt="شعار S.R.S: كتاب مفتوح يعلوه صليب وحوله خمس نجوم" width="190" height="190">
+      <figcaption>نحو خدمة أفضل</figcaption>
+    </figure>
     <h2 class="screen-title">ابحث عن ترنيمة</h2>
     <form id="homeSearchForm" class="bigsearch" role="search">
       <input id="homeSearchInput" type="search" placeholder="اكتب اسم الترنيمة أو كلمة من كلماتها…" aria-label="بحث في الترانيم">
@@ -70,6 +74,7 @@
         <span>نزّل بياناتك أو استوردها بدمج دون حذف</span>
       </button>
     </div>
+    <p class="muted" style="text-align:center;margin-top:1.2rem">فكرة التطبيق: <b dir="ltr">Samuel Samaan</b></p>
   </section>
 
   <!-- شاشة الموسوعة والبحث -->
@@ -105,13 +110,29 @@
     </div>
     <p class="muted">هذا مكانك الخاص: اختر ترانيمك من هنا، ثم رَ ترتيبها الأفضل من الأولى حتى الأخيرة، واقتراحات الميدلي إن وُجدت بين المتتاليات.</p>
 
-    <h3 class="step">١) اختر ترانيمك</h3>
+    <h3 class="step">١) مناسبة الترنيم وموضوعها</h3>
+    <div class="searchbar">
+      <label>مناسبة الترنيم
+        <select id="meetingOccasion" aria-label="مناسبة الترنيم"></select>
+      </label>
+      <label>موضوع الترانيم
+        <select id="meetingTopic" aria-label="موضوع الترانيم"></select>
+      </label>
+      <label>المرنّم أو الفريق
+        <select id="meetingSinger" aria-label="المرنم أو الفريق"></select>
+      </label>
+      <button class="btn primary big" id="suggestHymnsBtn" type="button">اقترح لي ترانيم</button>
+    </div>
+    <p class="muted">اقتراحات من الموسوعة بحسب المناسبة والموضوع والمرنّم، من مرنمين وفرق إنجيلية كثيرة. اختر منها إن أردت، أو اختر بنفسك من البحث أسفلًا.</p>
+    <div id="suggestionBox" class="cards"></div>
+
+    <h3 class="step">٢) أو اختر ترانيمك بنفسك</h3>
     <div class="searchbar">
       <input id="singerSearchInput" type="search" placeholder="ابحث هنا بالاسم أو الكلمات لتختار…" aria-label="بحث لاختيار ترانيم المرنم">
     </div>
     <div id="singerPicker" class="cards"></div>
 
-    <h3 class="step">٢) ترانيمك المختارة وترتيبها الأفضل</h3>
+    <h3 class="step">٣) ترانيمك المختارة وترتيبها الأفضل</h3>
     <div class="row">
       <button class="btn primary big" id="suggestBtn" type="button">رتّبها لي الترتيب الأفضل واقترح الميدلي</button>
       <button class="btn" id="copySetlistBtn" type="button">انسخ القائمة مرتبة</button>
@@ -119,7 +140,7 @@
     </div>
     <div id="setlistBox"></div>
 
-    <h3 class="step">٣) اقتراحات الميدلي</h3>
+    <h3 class="step">٤) اقتراحات الميدلي</h3>
     <div id="medleyBox"></div>
   </section>
 
@@ -197,6 +218,7 @@
 
 <footer class="footer">
   <p>«كُلُّ نَسَمَةٍ فَلْتُسَبِّحِ الرَّبَّ. هَلِّلُويَا.» (المزمور 150: 6 — فاندايك)</p>
+  <p>فكرة التطبيق: <b dir="ltr">Samuel Samaan</b></p>
 </footer>
 
 <div id="toast" class="toast hidden" role="status"></div>

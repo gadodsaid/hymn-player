@@ -83,3 +83,8 @@ a{color:var(--blue)}
 .chosen-mark{color:#92400e;font-weight:800}
 .verse-card{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:16px 20px;margin:12px 0}
 .verse-card h3{margin:0 0 6px;color:var(--green)}
+.hero-logo{text-align:center;margin:6px auto 2px}
+.hero-logo img{border-radius:18px;background:#fff;max-width:60vw;height:auto}
+.hero-logo figcaption{font-size:24px;font-weight:800;color:var(--green);margin-top:2px}
+.searchbar label{display:flex;flex-direction:column;gap:4px;font-weight:700;color:var(--green)}
+.searchbar select{font-size:19px;padding:10px 14px;border:2px solid var(--green);border-radius:12px;background:#fff;color:var(--ink)}
