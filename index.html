@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles.css?v=14">
+<link rel="stylesheet" href="styles.css?v=15">
 </head>
 <body>
 <header class="topbar">
@@ -20,7 +20,10 @@
       <p>موسوعة ترانيم إنجيلية للعازف والمرنّم</p>
     </div>
   </div>
-  <button id="installBtn" class="btn gold hidden" type="button">ثبّت التطبيق على الهاتف</button>
+  <div class="top-actions">
+    <button class="btn gold share-app-btn" type="button">🔗 شارك التطبيق</button>
+    <button id="installBtn" class="btn gold hidden" type="button">ثبّت التطبيق على الهاتف</button>
+  </div>
 </header>
 
 <nav class="tabs" aria-label="أقسام التطبيق">
@@ -31,6 +34,7 @@
   <button class="tab" data-tab="sources" type="button">مصادر موثوقة</button>
   <button class="tab" data-tab="add" type="button">أضف ترنيمة</button>
   <button class="tab" data-tab="backup" type="button">نسخ احتياطي</button>
+  <button class="tab" data-tab="offline" type="button">تحميل البيانات</button>
 </nav>
 
 <main>
@@ -72,6 +76,10 @@
       <button class="section-card" data-go="backup" type="button">
         <span class="section-icon">💾</span><b>نسخ احتياطي</b>
         <span>نزّل بياناتك أو استوردها بدمج دون حذف</span>
+      </button>
+      <button class="section-card" data-go="offline" type="button">
+        <span class="section-icon">📥</span><b>تحميل البيانات</b>
+        <span id="homeOfflineState">حمّل بيانات التطبيق ليعمل دون إنترنت</span>
       </button>
     </div>
     <p class="muted" style="text-align:center;margin-top:1.2rem">فكرة التطبيق: <b dir="ltr">Samuel Samaan</b></p>
@@ -221,6 +229,44 @@
     </div>
     <p id="backupMsg" class="muted"></p>
   </section>
+
+  <!-- شاشة تحميل البيانات -->
+  <section id="tab-offline" class="panel screen">
+    <div class="screen-head">
+      <button class="btn ghost" data-back data-fallback="home" type="button">→ رجوع</button>
+      <h2>📥 تحميل البيانات</h2>
+    </div>
+    <p class="muted">حمّل بيانات التطبيق مرة واحدة على جهازك ليعمل دون إنترنت: مكتبة الترانيم وملفات التطبيق والأيقونات. البحث والموسوعة ومكان المرنّم والآيات تعمل بعدها دون اتصال، أما فتح روابط المصادر ويوتيوب فيحتاج إلى إنترنت.</p>
+    <article class="card offline-card">
+      <dl class="data-list">
+        <div><dt>الحالة</dt><dd id="offlineState">جارٍ فحص البيانات المحملة…</dd></div>
+        <div><dt>حجم البيانات</dt><dd id="offlineSize">—</dd></div>
+        <div><dt>المحفوظ على الجهاز</dt><dd id="offlineStored">—</dd></div>
+        <div><dt>آخر تحميل</dt><dd id="offlineDate">—</dd></div>
+        <div><dt>الاتصال</dt><dd id="offlineNet">—</dd></div>
+      </dl>
+      <div id="offlineProgress" class="progress-wrap hidden">
+        <div class="progress-bar" role="progressbar" aria-label="تقدّم تحميل البيانات" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="offlineBar">
+          <div class="progress-fill" id="offlineBarFill"></div>
+        </div>
+        <p id="offlineProgressText" class="muted">٠٪</p>
+      </div>
+      <div class="row">
+        <button class="btn primary big" id="downloadDataBtn" type="button">📥 حمّل البيانات للعمل دون إنترنت</button>
+        <button class="btn big" id="updateDataBtn" type="button">🔄 حدّث البيانات</button>
+        <button class="btn danger big" id="clearDataBtn" type="button">🗑️ امسح البيانات المحملة</button>
+      </div>
+      <p id="offlineMsg" class="muted" aria-live="polite"></p>
+      <p class="muted">مسح البيانات المحملة لا يحذف ترانيمك المضافة ولا مفضّلتك ولا مكان المرنّم، لكن التطبيق لن يعمل دون إنترنت حتى تحمّل البيانات من جديد.</p>
+    </article>
+    <article class="card offline-card">
+      <h3>مشاركة التطبيق</h3>
+      <p class="muted">شارك «مساعد عازف الترانيم» مع فريق الترنيم والخدام، بنص جاهز ورابط التطبيق.</p>
+      <div class="row">
+        <button class="btn gold big share-app-btn" type="button">🔗 شارك التطبيق</button>
+      </div>
+    </article>
+  </section>
 </main>
 
 <footer class="footer">
@@ -229,6 +275,6 @@
 </footer>
 
 <div id="toast" class="toast hidden" role="status"></div>
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>

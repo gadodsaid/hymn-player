@@ -98,3 +98,19 @@ a{color:var(--blue)}
 .btn[data-back]{border:2px solid var(--gold);background:#fff8e1;color:var(--green);min-height:48px}
 .tab,.btn{min-height:44px}
 select{min-height:48px}
+
+/* تحميل البيانات ومشاركة التطبيق */
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.offline-card{margin-top:14px}
+.offline-card h3{margin-top:0}
+.data-list{margin:0}
+.data-list>div{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.data-list dt{font-weight:800;color:var(--green)}
+.data-list dd{margin:0;text-align:left}
+.status-ok{color:var(--green2);font-weight:800}
+.status-warn{color:#92400e;font-weight:800}
+.progress-wrap{margin:16px 0 4px}
+.progress-bar{height:26px;background:#e7dfca;border:2px solid var(--gold);border-radius:999px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--green2),var(--gold));border-radius:999px;transition:width .25s ease}
+#offlineProgressText{margin:6px 0 0;font-weight:800}
+.btn[disabled]{opacity:.5;cursor:not-allowed}

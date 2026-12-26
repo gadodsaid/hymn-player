@@ -269,7 +269,22 @@ function searchHymns(list,q,cat,favIds,occasion,source){
   const use=full.length?full:scored;
   return use.sort((a,b)=>b.score-a.score||(a.h.title<b.h.title?-1:a.h.title>b.h.title?1:0)).map(x=>x.h);
 }
-const SCREENS=["home","library","hymn","singer","verses","sources","add","backup"];
+const SCREENS=["home","library","hymn","singer","verses","sources","add","backup","offline"];
+/* بيانات العمل دون إنترنت: المكتبة وملفات التطبيق والأيقونات (الأحجام تقريبية لشريط التقدّم) */
+const OFFLINE_CACHE="hymn-player-v15";
+const OFFLINE_ASSETS=[
+ {url:"./",label:"صفحة التطبيق",size:23000},
+ {url:"index.html",label:"صفحة التطبيق",size:23000},
+ {url:"styles.css?v=15",label:"تنسيق التطبيق",size:9000},
+ {url:"app.js?v=15",label:"برمجة التطبيق",size:91000},
+ {url:"library.json?v=15",label:"مكتبة الترانيم",size:1127266},
+ {url:"manifest.webmanifest",label:"بيانات التثبيت",size:700},
+ {url:"icons/icon-192.png",label:"أيقونة التطبيق",size:20390},
+ {url:"icons/icon-512.png",label:"شعار التطبيق",size:110415},
+ {url:"icons/icon-maskable-512.png",label:"أيقونة التطبيق",size:72274}
+];
+const SHARE_URL="https://gadodsaid.github.io/hymn-player/";
+const SHARE_TEXT="مساعد عازف الترانيم — موسوعة ترانيم إنجيلية للعازف والمرنّم: بحث وكوردات موثّقة المصدر وترتيب وميدلي وآيات مناسبة.\nنحو خدمة أفضل\nفكرة التطبيق: Samuel Samaan\n"+SHARE_URL;
 function hymnPlainText(h,semi,withChords){
   semi=semi||0;
   let out=h.title+(h.key?"\nالمفتاح: "+transposeKey(h.key,semi):"")+"\n\n";
@@ -472,7 +487,7 @@ const OCCASION_FLOW={"اجتماع صلاة":{"صلاة وتكريس":1,"خلا�
  "عشاء الرب":{"تسبيح وعبادة":1,"خلاص ونعمة":2,"صلاة وتكريس":3,"شكر وحمد":4},
  "أسبوع الآلام":{"خلاص ونعمة":1,"صلاة وتكريس":2,"تسبيح وعبادة":3,"شكر وحمد":4}};
 if(typeof module!=="undefined"&&module.exports){
-  module.exports={pianoNotes,guitarShape,transposeChord,transposeKey,isExcluded,isArabicText,isArabicHymn,suggestOrder,medleyPairs,parseLyrics,hymnPlainText,keyDistance,normAr,searchHymns,SCREENS,STARTER,LIBRARY,ALL_SEED,SOURCES,VERSES,buildLibrary,categoryFor,suggestHymns,MEETING_OCCASIONS,MEETING_TOPICS,NAMED_SINGERS,singerNamesOf,TOPIC_WORDS,OCCASION_WORDS};
+  module.exports={pianoNotes,guitarShape,transposeChord,transposeKey,isExcluded,isArabicText,isArabicHymn,suggestOrder,medleyPairs,parseLyrics,hymnPlainText,keyDistance,normAr,searchHymns,SCREENS,STARTER,LIBRARY,ALL_SEED,SOURCES,VERSES,buildLibrary,categoryFor,suggestHymns,MEETING_OCCASIONS,MEETING_TOPICS,NAMED_SINGERS,singerNamesOf,TOPIC_WORDS,OCCASION_WORDS,OFFLINE_CACHE,OFFLINE_ASSETS,SHARE_URL,SHARE_TEXT};
 }
 
 /* ===== واجهة ===== */
@@ -490,7 +505,7 @@ let libraryLoaded=false;
 async function loadLibrary(){
   for(let attempt=0;attempt<2&&!libraryLoaded;attempt++){
     try{
-      const res=await fetch("library.json?v=14",{cache:"no-cache"});
+      const res=await fetch("library.json?v=15",{cache:"no-cache"});
       if(!res.ok)throw new Error("library "+res.status);
       LIBRARY=buildLibrary(await res.json());libraryLoaded=true;refreshHymns();
       setlist=setlist.filter(id=>hymns.some(h=>h.id===id));
@@ -521,6 +536,7 @@ async function copyText(text,msg){
     ta.remove();
   }
   toast(ok?(msg||"تم النسخ ✓"):"تعذّر النسخ على هذا الجهاز");
+  return ok;
 }
 function sourceOf(h){
   if(h.source==="suggested")return{id:"suggested",name:"مقترحة",url:"",grade:"غير مضمونة",cls:"suggested",search:""};
@@ -535,7 +551,7 @@ function badge(h){
 }
 let lastOrdered=null;
 /* ===== تنقّل الشاشات المستقلة: زر رجوع حقيقي بلا دوران ===== */
-const SCREEN_NAMES={home:"الرئيسية",library:"الموسوعة",hymn:"الترنيمة",singer:"مكان المرنّم",verses:"الآيات",sources:"المصادر",add:"إضافة ترنيمة",backup:"النسخ الاحتياطي"};
+const SCREEN_NAMES={home:"الرئيسية",library:"الموسوعة",hymn:"الترنيمة",singer:"مكان المرنّم",verses:"الآيات",sources:"المصادر",add:"إضافة ترنيمة",backup:"النسخ الاحتياطي",offline:"تحميل البيانات"};
 let currentScreen="home",navIdx=0,routeKey="",pendingHymnId=null;
 const scrollMemory={};
 function routeHash(screen,hymnId){return screen==="hymn"&&hymnId?"#/hymn/"+encodeURIComponent(hymnId):"#/"+screen;}
@@ -555,6 +571,7 @@ function applyScreen(name,hymnId,restoreScroll){
   if(name==="verses")renderVerses();
   if(name==="library")renderLibrary();
   if(name==="sources")renderSources();
+  if(name==="offline")renderOfflineStatus();
   updateBackLabels();
   window.scrollTo(0,restoreScroll?(scrollMemory[navIdx]||0):0);
 }
@@ -993,12 +1010,196 @@ $("#importFile").addEventListener("change",async e=>{
   e.target.value="";
 });
 
+
+/* ===== تحميل البيانات للعمل دون إنترنت ومشاركة التطبيق ===== */
+let offlineBusy=false;
+function fmtBytes(n){
+  if(!n)return "٠ بايت";
+  if(n>=1048576)return (n/1048576).toFixed(2).replace(/0+$/,"").replace(/\.$/,"")+" ميغابايت";
+  if(n>=1024)return Math.round(n/1024)+" كيلوبايت";
+  return n+" بايت";
+}
+function offlineSupported(){return "caches" in window&&"serviceWorker" in navigator;}
+async function offlineStatus(){
+  const none={present:0,total:OFFLINE_ASSETS.length,stored:0,missing:OFFLINE_ASSETS.map(a=>a.url)};
+  if(!("caches" in window))return none;
+  if(caches.has&&!(await caches.has(OFFLINE_CACHE)))return none;
+  const cache=await caches.open(OFFLINE_CACHE);
+  let present=0,stored=0;const missing=[];
+  for(const a of OFFLINE_ASSETS){
+    const res=await cache.match(a.url,{ignoreSearch:true});
+    if(res){present++;try{stored+=(await res.clone().blob()).size;}catch(e){}}
+    else missing.push(a.url);
+  }
+  return{present,total:OFFLINE_ASSETS.length,stored,missing};
+}
+async function renderOfflineStatus(){
+  let st;
+  try{st=await offlineStatus();}
+  catch(e){st={present:0,total:OFFLINE_ASSETS.length,stored:0,missing:[]};}
+  const totalKnown=OFFLINE_ASSETS.reduce((s,a)=>s+a.size,0);
+  const stateEl=$("#offlineState");
+  if(stateEl){
+    if(st.present===st.total){stateEl.textContent="محملة كاملة على الجهاز ✓ يعمل التطبيق دون إنترنت";stateEl.className="status-ok";}
+    else if(st.present>0){stateEl.textContent="محملة جزئيًا ("+st.present+" من "+st.total+" ملفات) — أكمل التحميل ليعمل دون إنترنت";stateEl.className="status-warn";}
+    else{stateEl.textContent="غير محملة بعد — حمّلها ليعمل التطبيق دون إنترنت";stateEl.className="status-warn";}
+  }
+  const sizeEl=$("#offlineSize");
+  if(sizeEl)sizeEl.textContent="نحو "+fmtBytes(totalKnown)+" (مكتبة الترانيم وملفات التطبيق والأيقونات)";
+  const storedEl=$("#offlineStored");
+  if(storedEl)storedEl.textContent=st.stored?fmtBytes(st.stored):"لا شيء محفوظ بعد";
+  const dateEl=$("#offlineDate"),at=store.get("offlineAt",0);
+  if(dateEl)dateEl.textContent=at?new Date(at).toLocaleString("en-GB"):"—";
+  const netEl=$("#offlineNet");
+  if(netEl)netEl.textContent=navigator.onLine?"متصل بالإنترنت":"غير متصل بالإنترنت";
+  const homeEl=$("#homeOfflineState");
+  if(homeEl)homeEl.textContent=st.present===st.total?"البيانات محملة ✓ يعمل التطبيق دون إنترنت":"حمّل بيانات التطبيق ليعمل دون إنترنت";
+  const dl=$("#downloadDataBtn"),up=$("#updateDataBtn"),cl=$("#clearDataBtn");
+  if(dl)dl.disabled=offlineBusy;
+  if(up)up.disabled=offlineBusy;
+  if(cl)cl.disabled=offlineBusy||st.present===0;
+  return st;
+}
+function setOfflineProgress(done,total,label){
+  const wrap=$("#offlineProgress"),fill=$("#offlineBarFill"),bar=$("#offlineBar"),txt=$("#offlineProgressText");
+  if(!wrap)return;
+  wrap.classList.remove("hidden");
+  const pct=total?Math.min(100,Math.round(done/total*100)):0;
+  if(fill)fill.style.width=pct+"%";
+  if(bar)bar.setAttribute("aria-valuenow",String(pct));
+  if(txt)txt.textContent=pct+"٪ — "+fmtBytes(Math.min(done,total))+" من نحو "+fmtBytes(total)+(label?" — "+label:"");
+}
+async function downloadOfflineData(mode){
+  if(offlineBusy)return false;
+  const msg=$("#offlineMsg");
+  if(!offlineSupported()){
+    if(msg){msg.className="error";msg.textContent="هذا المتصفح لا يدعم تحميل البيانات للعمل دون إنترنت. جرّب Chrome على الهاتف.";}
+    return false;
+  }
+  offlineBusy=true;
+  store.set("offlineCleared",0);
+  if(msg){msg.className="muted";msg.textContent=(mode==="update"?"جارٍ تحديث البيانات…":"جارٍ تحميل البيانات…")+" لا تغلق الصفحة حتى يكتمل.";}
+  await renderOfflineStatus();
+  try{await navigator.serviceWorker.register("sw.js",{updateViaCache:"none"});}catch(e){}
+  const totalKnown=OFFLINE_ASSETS.reduce((s,a)=>s+a.size,0);
+  let done=0;
+  setOfflineProgress(0,totalKnown,"");
+  try{
+    const cache=await caches.open(OFFLINE_CACHE);
+    for(const a of OFFLINE_ASSETS){
+      const res=await fetch(a.url,{cache:"reload"});
+      if(!res.ok)throw new Error("http "+res.status);
+      const type=(res.headers&&res.headers.get("content-type"))||"application/octet-stream";
+      let blob;
+      if(res.body&&res.body.getReader){
+        const reader=res.body.getReader(),chunks=[];let got=0;
+        for(;;){
+          const part=await reader.read();
+          if(part.done)break;
+          chunks.push(part.value);got+=part.value.length;
+          setOfflineProgress(done+Math.min(got,a.size),totalKnown,a.label);
+        }
+        blob=new Blob(chunks,{type});
+      }else{
+        blob=await res.blob();
+        setOfflineProgress(done+a.size,totalKnown,a.label);
+      }
+      await cache.put(a.url,new Response(blob,{status:200,headers:{"Content-Type":type}}));
+      done+=a.size;
+      setOfflineProgress(done,totalKnown,a.label);
+    }
+  }catch(err){
+    offlineBusy=false;
+    const st=await renderOfflineStatus();
+    setOfflineProgress(done,totalKnown,"توقف التحميل");
+    if(msg){
+      msg.className="error";
+      msg.textContent="فشل "+(mode==="update"?"تحديث":"تحميل")+" البيانات"+(navigator.onLine?"":" — لا يوجد اتصال بالإنترنت")+". المحفوظ الآن "+st.present+" من "+st.total+" ملفات، فلا تعتمد على العمل دون إنترنت بعد. تحقّق من الاتصال ثم حاول من جديد.";
+    }
+    return false;
+  }
+  const st=await offlineStatus();
+  offlineBusy=false;
+  if(st.present<st.total){
+    await renderOfflineStatus();
+    if(msg){msg.className="error";msg.textContent="لم يكتمل التحميل: المحفوظ "+st.present+" من "+st.total+" ملفات. حاول من جديد وأنت متصل بالإنترنت.";}
+    return false;
+  }
+  store.set("offlineAt",Date.now());
+  setOfflineProgress(totalKnown,totalKnown,"اكتمل");
+  if(msg){
+    msg.className="status-ok";
+    msg.textContent="اكتمل "+(mode==="update"?"تحديث":"تحميل")+" البيانات ✓ التطبيق جاهز للعمل دون إنترنت ("+fmtBytes(st.stored)+" محفوظة على الجهاز).";
+  }
+  toast("اكتمل تحميل البيانات ✓");
+  await renderOfflineStatus();
+  return true;
+}
+async function clearOfflineData(){
+  if(offlineBusy)return false;
+  if(!confirm("مسح البيانات المحملة من الجهاز؟\nترانيمك المضافة ومفضّلتك ومكان المرنّم لن تُحذف، لكن التطبيق لن يعمل دون إنترنت حتى تحمّل البيانات من جديد."))return false;
+  const msg=$("#offlineMsg");
+  offlineBusy=true;
+  try{
+    if("caches" in window){
+      const keys=await caches.keys();
+      await Promise.all(keys.filter(k=>k.startsWith("hymn-player-")).map(k=>caches.delete(k)));
+    }
+    store.set("offlineCleared",1);
+    store.set("offlineAt",0);
+    if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistrations){
+      const regs=await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r=>r.unregister()));
+    }
+  }catch(e){
+    offlineBusy=false;
+    await renderOfflineStatus();
+    if(msg){msg.className="error";msg.textContent="تعذّر مسح البيانات المحملة على هذا الجهاز.";}
+    return false;
+  }
+  offlineBusy=false;
+  const wrap=$("#offlineProgress");
+  if(wrap)wrap.classList.add("hidden");
+  if(msg){
+    msg.className="status-ok";
+    msg.textContent="مُسحت البيانات المحملة ✓ ترانيمك المضافة ومفضّلتك باقية. لن يعمل التطبيق دون إنترنت حتى تحمّل البيانات من جديد.";
+  }
+  toast("مُسحت البيانات المحملة ✓");
+  await renderOfflineStatus();
+  return true;
+}
+async function shareApp(){
+  if(navigator.share){
+    try{
+      await navigator.share({title:"مساعد عازف الترانيم",text:SHARE_TEXT.replace("\n"+SHARE_URL,""),url:SHARE_URL});
+      return true;
+    }catch(e){
+      if(e&&e.name==="AbortError")return false;
+    }
+  }
+  const ok=await copyText(SHARE_TEXT,"نُسخ رابط التطبيق ونص المشاركة ✓");
+  const msg=$("#offlineMsg");
+  if(msg&&currentScreen==="offline"){
+    if(ok){msg.className="status-ok";msg.textContent="نُسخ رابط التطبيق ونص المشاركة ✓ الصقه أينما تريد.";}
+    else{msg.className="error";msg.textContent="تعذّر النسخ على هذا الجهاز. رابط التطبيق: "+SHARE_URL;}
+  }
+  return ok;
+}
+$("#downloadDataBtn").onclick=()=>downloadOfflineData("download");
+$("#updateDataBtn").onclick=()=>downloadOfflineData("update");
+$("#clearDataBtn").onclick=()=>clearOfflineData();
+document.querySelectorAll(".share-app-btn").forEach(b=>b.onclick=()=>shareApp());
+window.addEventListener("online",()=>renderOfflineStatus());
+window.addEventListener("offline",()=>renderOfflineStatus());
+window.__hymnApp={downloadOfflineData,clearOfflineData,shareApp,offlineStatus,renderOfflineStatus};
+
 let deferredInstall=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("#installBtn").classList.remove("hidden");});
 $("#installBtn").onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("#installBtn").classList.add("hidden");};
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
+if("serviceWorker" in navigator&&!store.get("offlineCleared",0))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
 
 renderLibrary();renderSources();renderMeetingOptions();renderVerses();
 routeFromLocation(true);
 loadLibrary();
+renderOfflineStatus();
 }
