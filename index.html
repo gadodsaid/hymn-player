@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14532d">
-<meta name="description" content="موسوعة ترانيم إنجيلية للعازف والمرنم: بحث، كلمات وكوردات موثقة المصدر، نقل مفتاح، مكان خاص للمرنم بترتيب وميدلي، آيات مناسبة.">
+<meta name="description" content="موسوعة ترانيم إنجيلية للعازف والمرنّم: بحث، كلمات وكوردات موثّقة المصدر، نقل مفتاح، مكان خاص للمرنّم بترتيب وميدلي، آيات مناسبة.">
 <title>مساعد عازف الترانيم</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 <header class="topbar">
@@ -51,11 +51,11 @@
     <div class="sections">
       <button class="section-card" data-go="library" type="button">
         <span class="section-icon">📚</span><b>الموسوعة والبحث</b>
-        <span>كل الترانيم، بحث وتصنيفات ومفضلة</span>
+        <span>كل الترانيم، بحث وتصنيفات ومفضّلة</span>
       </button>
       <button class="section-card highlight" data-go="singer" type="button">
         <span class="section-icon">🎤</span><b>مكان المرنّم</b>
-        <span>ضع ترانيمك المختارة، ورَ ترتيبها الأفضل واقتراحات الميدلي</span>
+        <span>ضع ترانيمك المختارة، وانظر إلى ترتيبها الأفضل واقتراحات الميدلي</span>
       </button>
       <button class="section-card" data-go="verses" type="button">
         <span class="section-icon">📖</span><b>الآيات المناسبة</b>
@@ -87,7 +87,7 @@
       <input id="searchInput" type="search" placeholder="ابحث بالاسم أو كلمات الترنيمة…" aria-label="بحث">
       <select id="categoryFilter" aria-label="التصنيف"><option value="الكل" selected>الكل</option></select>
       <select id="occasionFilter" aria-label="المناسبة أو الموضوع"><option value="كل المناسبات" selected>كل المناسبات</option></select>
-      <label class="check"><input type="checkbox" id="favOnly"> المفضلة فقط</label>
+      <label class="check"><input type="checkbox" id="favOnly"> المفضّلة فقط</label>
     </div>
     <p id="libraryCount" class="muted">جارٍ تحميل الموسوعة…</p>
     <div id="hymnList" class="cards"></div>
@@ -108,34 +108,34 @@
       <button class="btn ghost" data-go="home" type="button">→ رجوع للرئيسية</button>
       <h2>🎤 مكان المرنّم</h2>
     </div>
-    <p class="muted">هذا مكانك الخاص: اختر ترانيمك من هنا، ثم رَ ترتيبها الأفضل من الأولى حتى الأخيرة، واقتراحات الميدلي إن وُجدت بين المتتاليات.</p>
+    <p class="muted">هذا مكانك الخاص: اختر ترانيمك من هنا، ثم انظر إلى ترتيبها الأفضل من الأولى حتى الأخيرة، واقتراحات الميدلي إن وُجدت بين المتتاليات.</p>
 
     <h3 class="step">١) مناسبة الترنيم وموضوعها</h3>
     <div class="searchbar">
       <label>مناسبة الترنيم
-        <select id="meetingOccasion" aria-label="مناسبة الترنيم"><option value="اجتماع عبادي" selected>اجتماع عبادي</option><option value="اجتماع صلاة">اجتماع صلاة</option><option value="انتعاشية">انتعاشية</option><option value="مؤتمر خدام">مؤتمر خدام</option><option value="مؤتمر شباب">مؤتمر شباب</option><option value="اجتماع أطفال">اجتماع أطفال</option><option value="عشاء الرب">عشاء الرب</option><option value="عرس">عرس</option><option value="جنازة">جنازة</option><option value="رأس السنة">رأس السنة</option><option value="عيد الميلاد">عيد الميلاد</option><option value="عيد القيامة">عيد القيامة</option></select>
+        <select id="meetingOccasion" aria-label="مناسبة الترنيم"><option value="اجتماع عبادة" selected>اجتماع عبادة</option><option value="اجتماع صلاة">اجتماع صلاة</option><option value="انتعاشية">انتعاشية</option><option value="مؤتمر خدّام">مؤتمر خدّام</option><option value="مؤتمر شباب">مؤتمر شباب</option><option value="اجتماع أطفال">اجتماع أطفال</option><option value="عشاء الرب">عشاء الرب</option><option value="عرس">عرس</option><option value="جنازة">جنازة</option><option value="رأس السنة">رأس السنة</option><option value="عيد الميلاد">عيد الميلاد</option><option value="عيد القيامة">عيد القيامة</option></select>
       </label>
       <label>موضوع الترانيم
         <select id="meetingTopic" aria-label="موضوع الترانيم"><option value="الكل" selected>الكل</option><option value="تسبيح">تسبيح</option><option value="سجود">سجود</option><option value="شكر">شكر</option><option value="إيمان">إيمان</option><option value="توبة">توبة</option><option value="تكريس">تكريس</option><option value="خلاص ونعمة">خلاص ونعمة</option><option value="صلاة">صلاة</option><option value="فرح">فرح</option><option value="سلام">سلام</option></select>
       </label>
       <label>المرنّم أو الفريق
-        <select id="meetingSinger" aria-label="المرنم أو الفريق"><option value="" selected>كل المرنمين والفرق</option></select>
+        <select id="meetingSinger" aria-label="المرنّم أو الفريق"><option value="" selected>كل المرنّمين والفرق</option></select>
       </label>
       <button class="btn primary big" id="suggestHymnsBtn" type="button">اقترح لي ترانيم</button>
     </div>
-    <p class="muted">اقتراحات من الموسوعة بحسب المناسبة والموضوع والمرنّم، من مرنمين وفرق إنجيلية كثيرة. اختر منها إن أردت، أو اختر بنفسك من البحث أسفلًا.</p>
+    <p class="muted">اقتراحات من الموسوعة بحسب المناسبة والموضوع والمرنّم، من مرنّمين وفرق إنجيلية كثيرة. اختر منها إن أردت، أو اختر بنفسك من البحث في الأسفل.</p>
     <div id="suggestionBox" class="cards"></div>
 
     <h3 class="step">٢) أو اختر ترانيمك بنفسك</h3>
     <div class="searchbar">
-      <input id="singerSearchInput" type="search" placeholder="ابحث هنا بالاسم أو الكلمات لتختار…" aria-label="بحث لاختيار ترانيم المرنم">
+      <input id="singerSearchInput" type="search" placeholder="ابحث هنا بالاسم أو الكلمات لتختار…" aria-label="بحث لاختيار ترانيم المرنّم">
     </div>
     <div id="singerPicker" class="cards"></div>
 
     <h3 class="step">٣) ترانيمك المختارة وترتيبها الأفضل</h3>
     <div class="row">
-      <button class="btn primary big" id="suggestBtn" type="button">رتّبها لي الترتيب الأفضل واقترح الميدلي</button>
-      <button class="btn" id="copySetlistBtn" type="button">انسخ القائمة مرتبة</button>
+      <button class="btn primary big" id="suggestBtn" type="button">رتّبها لي بالترتيب الأفضل واقترح الميدلي</button>
+      <button class="btn" id="copySetlistBtn" type="button">انسخ القائمة مرتّبة</button>
       <button class="btn danger" id="clearSetlistBtn" type="button">فرّغ المختارة</button>
     </div>
     <div id="setlistBox"></div>
@@ -170,7 +170,7 @@
       <button class="btn ghost" data-go="home" type="button">→ رجوع للرئيسية</button>
       <h2>أضف ترنيمة</h2>
     </div>
-    <p class="muted">الصق الترنيمة من زامار أو تسبيحنا. الكوردات بين قوسين مثل [Am] قبل الكلمة، أو في سطر فوق سطر الكلمات، وتتحول تلقائيًا فوق الكلمات.</p>
+    <p class="muted">الصق الترنيمة من زامار أو تسبيحنا. الكوردات بين قوسين مثل [Am] قبل الكلمة، أو في سطر فوق سطر الكلمات، وتتحوّل تلقائيًا فوق الكلمات.</p>
     <form id="addForm">
       <label>العنوان <input id="fTitle" required></label>
       <div class="grid2">
@@ -222,6 +222,6 @@
 </footer>
 
 <div id="toast" class="toast hidden" role="status"></div>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

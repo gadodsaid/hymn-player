@@ -5,8 +5,8 @@ const FLAT = {Db:"C#",Eb:"D#",Gb:"F#",Ab:"G#",Bb:"A#"};
 const BANNED = ["العذراء","عذراء","العدرا","القديسين","قديسين","القديسة","القديس","شفاعة","شفاعات","أم النور","والدة الإله","مريم العذراء","أم المخلص","البتول","مديح","ave maria","hail mary","virgin mary","our lady"];
 const SOURCES = [
  {id:"zamar",name:"زامار",url:"https://zamarapp.com/",role:"الكوردات المضمونة ونقل المفتاح",grade:"موثّقة",cls:"verified",search:"https://zamarapp.com/ar/?s="},
- {id:"praisewithus",name:"سبّح معنا",url:"https://www.praisewithus.com/",role:"مقارنة وتحقق — كلمات وكوردات PDF بإذن أصحاب الترانيم",grade:"موثّقة",cls:"verified",search:"https://www.praisewithus.com/?s="},
- {id:"taranim",name:"ترانيم عربية",url:"https://taranimarabia.org/allsongschords",role:"مقارنة وتحقق — كوردات مراجعة بعناية",grade:"موثّقة",cls:"verified",search:"https://taranimarabia.org/?s="},
+ {id:"praisewithus",name:"سبّح معنا",url:"https://www.praisewithus.com/",role:"مقارنة وتحقّق — كلمات وكوردات PDF بإذن أصحاب الترانيم",grade:"موثّقة",cls:"verified",search:"https://www.praisewithus.com/?s="},
+ {id:"taranim",name:"ترانيم عربية",url:"https://taranimarabia.org/allsongschords",role:"مقارنة وتحقّق — كوردات مُراجَعة بعناية",grade:"موثّقة",cls:"verified",search:"https://taranimarabia.org/?s="},
  {id:"chordat",name:"كوردات",url:"https://chordat.com/",role:"أرشيف احتياطي — يحتاج مراجعة سمعية",grade:"أرشيف",cls:"archive",search:"https://chordat.com/?s="},
  {id:"tasbe7na",name:"تسبيحنا",url:"https://tasbe7na.com/",role:"الكلمات والعرض والمقامات",grade:"كلمات وعرض",cls:"archive",search:"https://tasbe7na.com/web/"},
  {id:"annamu",name:"النمو في المسيح",url:"https://annamu-fi-almassih.com/",role:"اكتشاف وإحالة فقط",grade:"إحالة",cls:"archive",search:"https://annamu-fi-almassih.com/?s="},
@@ -16,21 +16,21 @@ const SOURCES = [
 const VERSES = {
  "تسبيح وعبادة":{text:"اعْبُدُوا الرَّبَّ بِفَرَحٍ. ادْخُلُوا إِلَى حَضْرَتِهِ بِتَرَنُّمٍ.",ref:"المزمور 100: 2"},
  "شكر وحمد":{text:"كُلُّ نَسَمَةٍ فَلْتُسَبِّحِ الرَّبَّ. هَلِّلُويَا.",ref:"المزمور 150: 6"},
- "صلاة وتكريس":{text:"هَلُمَّ نَسْجُدُ وَنَرْكَعُ وَنَجْثُو أَمَامَ الرَّبِّ خَالِقِنَا",ref:"المزمور 95: 6"},
+ "صلاة وتكريس":{text:"هَلُمَّ نَسْجُدُ وَنَرْكَعُ وَنَجْثُو أَمَامَ الرَّبِّ خَالِقِنَا.",ref:"المزمور 95: 6"},
  "خلاص ونعمة":{text:"الرَّبُّ رَاعِيَّ فَلاَ يُعْوِزُنِي شَيْءٌ.",ref:"المزمور 23: 1"},
- "ميلاد":{text:"فَقَالَ لَهُمُ الْمَلاَكُ: «لاَ تَخَافُوا! فَهَا أَنَا أُبَشِّرُكُمْ بِفَرَحٍ عَظِيمٍ يَكُونُ لِجَمِيعِ الشَّعْبِ: أَنَّهُ وُلِدَ لَكُمُ الْيَوْمَ فِي مَدِينَةِ دَاوُدَ مُخَلِّصٌ هُوَ الْمَسِيحُ الرَّبُّ.",ref:"لوقا 2: 10-11"},
- "قيامة":{text:"لَيْسَ هُوَ ههُنَا، لكِنَّهُ قَامَ! اُذْكُرْنَ كَيْفَ كَلَّمَكُنَّ وَهُوَ بَعْدُ فِي الْجَلِيلِ",ref:"لوقا 24: 6"},
+ "ميلاد":{text:"فَقَالَ لَهُمُ الْمَلاَكُ: «لاَ تَخَافُوا! فَهَا أَنَا أُبَشِّرُكُمْ بِفَرَحٍ عَظِيمٍ يَكُونُ لِجَمِيعِ الشَّعْبِ: أَنَّهُ وُلِدَ لَكُمُ الْيَوْمَ فِي مَدِينَةِ دَاوُدَ مُخَلِّصٌ هُوَ الْمَسِيحُ الرَّبُّ.»",ref:"لوقا 2: 10-11"},
+ "قيامة":{text:"لَيْسَ هُوَ ههُنَا، لكِنَّهُ قَامَ! اُذْكُرْنَ كَيْفَ كَلَّمَكُنَّ وَهُوَ بَعْدُ فِي الْجَلِيلِ.",ref:"لوقا 24: 6"},
  "أطفال":{text:"مِنْ أَفْوَاهِ الأَطْفَالِ وَالرُّضَّعِ أَسَّسْتَ حَمْدًا بِسَبَبِ أَضْدَادِكَ، لِتَسْكِيتِ عَدُوٍّ وَمُنْتَقِمٍ.",ref:"المزمور 8: 2"},
  "مناسبات":{text:"مَعُونَتِي مِنْ عِنْدِ الرَّبِّ، صَانِعِ السَّمَاوَاتِ وَالأَرْضِ.",ref:"المزمور 121: 2"},
  "أخرى":{text:"اَللهُ لَنَا مَلْجَأٌ وَقُوَّةٌ. عَوْنًا فِي الضِّيقَاتِ وُجِدَ شَدِيدًا.",ref:"المزمور 46: 1"}
 };
 function L(text,chords){return{text,chords:chords||[]};}
 const STARTER = [
- {id:"ps100",title:"اعبدوا الرب بفرح",category:"تسبيح وعبادة",key:"G",tempo:96,source:"suggested",sourceUrl:"",youtube:"",origin:"نص المزمور 100 — فاندايك، مشاع عام",lines:[L("اعبدوا الرب بفرح",["G","C"]),L("ادخلوا إلى حضرته بترنم",["D","G"]),L("اعلموا أن الرب هو الله",["Em","C"]),L("هو صنعنا وله نحن",["D","G"])]},
- {id:"ps23",title:"الرب راعيّ",category:"خلاص ونعمة",key:"D",tempo:72,source:"suggested",sourceUrl:"",youtube:"",origin:"نص المزمور 23 — فاندايك، مشاع عام",lines:[L("الرب راعيّ فلا يعوزني شيء",["D","G"]),L("في مراعٍ خضر يربضني",["Bm","A"]),L("إلى مياه الراحة يوردني",["G","D"]),L("يرد نفسي يهديني إلى سبل البر",["Em","A","D"])]},
- {id:"ps150",title:"كل نسمة فلتسبح الرب",category:"شكر وحمد",key:"C",tempo:112,source:"suggested",sourceUrl:"",youtube:"",origin:"نص المزمور 150 — فاندايك، مشاع عام",lines:[L("سبحوا الله في قدسه",["C","F"]),L("سبحوه في فلك قوته",["G","C"]),L("سبحوه على قواته",["Am","F"]),L("كل نسمة فلتسبح الرب هللويا",["G","C"])]},
+ {id:"ps100",title:"اعبدوا الرب بفرح",category:"تسبيح وعبادة",key:"G",tempo:96,source:"suggested",sourceUrl:"",youtube:"",origin:"نص المزمور 100 — فاندايك، مشاع عام",lines:[L("اعبدوا الرب بفرح",["G","C"]),L("ادخلوا إلى حضرته بترنّم",["D","G"]),L("اعلموا أن الرب هو الله",["Em","C"]),L("هو صنعنا وله نحن",["D","G"])]},
+ {id:"ps23",title:"الرب راعيّ",category:"خلاص ونعمة",key:"D",tempo:72,source:"suggested",sourceUrl:"",youtube:"",origin:"نص المزمور 23 — فاندايك، مشاع عام",lines:[L("الرب راعيّ فلا يعوزني شيء",["D","G"]),L("في مراعٍ خضر يربضني",["Bm","A"]),L("إلى مياه الراحة يوردني",["G","D"]),L("يردّ نفسي يهديني إلى سبل البر",["Em","A","D"])]},
+ {id:"ps150",title:"كل نسمة فلتسبّح الرب",category:"شكر وحمد",key:"C",tempo:112,source:"suggested",sourceUrl:"",youtube:"",origin:"نص المزمور 150 — فاندايك، مشاع عام",lines:[L("سبّحوا الله في قدسه",["C","F"]),L("سبّحوه في فلك قوته",["G","C"]),L("سبّحوه على قواته",["Am","F"]),L("كل نسمة فلتسبّح الرب هللويا",["G","C"])]},
  {id:"ps121",title:"أرفع عيني إلى الجبال",category:"صلاة وتكريس",key:"Am",tempo:76,source:"suggested",sourceUrl:"",youtube:"",origin:"نص المزمور 121 — فاندايك، مشاع عام",lines:[L("أرفع عيني إلى الجبال",["Am","F"]),L("من حيث يأتي عوني",["C","G"]),L("معونتي من عند الرب",["Am","F"]),L("صانع السماوات والأرض",["E","Am"])]},
- {id:"ps95",title:"هلم نسجد ونركع",category:"تسبيح وعبادة",key:"E",tempo:84,source:"suggested",sourceUrl:"",youtube:"",origin:"نص المزمور 95 — فاندايك، مشاع عام",lines:[L("هلم نرنم للرب",["E","A"]),L("نهتف لصخرة خلاصنا",["B","E"]),L("هلم نسجد ونركع",["C#m","A"]),L("ونجثو أمام الرب خالقنا",["B","E"])]},
+ {id:"ps95",title:"هلّم نسجد ونركع",category:"تسبيح وعبادة",key:"E",tempo:84,source:"suggested",sourceUrl:"",youtube:"",origin:"نص المزمور 95 — فاندايك، مشاع عام",lines:[L("هلّم نرنّم للرب",["E","A"]),L("نهتف لصخرة خلاصنا",["B","E"]),L("هلّم نسجد ونركع",["C#m","A"]),L("ونجثو أمام الرب خالقنا",["B","E"])]},
  {id:"ps46",title:"الله لنا ملجأ وقوة",category:"مناسبات",key:"A",tempo:80,source:"suggested",sourceUrl:"",youtube:"",origin:"نص المزمور 46 — فاندايك، مشاع عام",lines:[L("الله لنا ملجأ وقوة",["A","D"]),L("عونًا في الضيقات وجد شديدًا",["E","A"]),L("لذلك لا نخشى ولو تزحزحت الأرض",["F#m","D"]),L("الرب معنا ملجأنا إله يعقوب",["E","A"])]}
 ];
 
@@ -111,8 +111,8 @@ function suggestOrder(hymns,occasion){
   });
   return arr.map((h,i)=>{
     let reason;
-    if(i===0)reason="افتتاحية ترفع القلب بالتسبيح";
-    else if(i===arr.length-1)reason="ختام يرسل الجماعة بسلام وتكريس";
+    if(i===0)reason="افتتاحيةٌ ترفع القلب بالتسبيح";
+    else if(i===arr.length-1)reason="ختامٌ يُرسل الجماعة بسلام وتكريس";
     else if((FLOW[h.category]||5)>=(FLOW[arr[i-1].category]||5))reason="تدرّج طبيعي في العبادة من التسبيح إلى التأمل";
     else reason="انتقال موضوعي مناسب";
     if(i>0&&arr[i-1].key&&h.key&&keyDistance(arr[i-1].key,h.key)<=2)reason+="، ومفتاحها قريب من السابقة";
@@ -127,11 +127,11 @@ function medleyPairs(ordered){
     const sameCat=a.category===b.category;
     if(kd===99&&(sameCat||a.occasion===b.occasion||Math.abs((FLOW[a.category]||5)-(FLOW[b.category]||5))<=1)){
       out.push({from:a,to:b,score:1,
-        how:"نفس التصنيف أو المناسبة: يمكن وصلهما ميدلي بعد التحقق من مفتاح كل واحدة وإيقاعها في مصدرها، وانقل مفتاح التالية عند الحاجة",
-        tempo:"تحقق من الإيقاعين في المصدر وقرّبهما تدريجيًا"});
+        how:"التصنيف أو المناسبة نفسهما: يمكن وصلهما كميدلي بعد التحقّق من مفتاح كل واحدة وإيقاعها في مصدرها، وانقل مفتاح التالية عند الحاجة",
+        tempo:"تحقّق من الإيقاعين في المصدر وقرّبهما تدريجيًا"});
     }else if(kd===0||(kd<=2&&td<=30)){
       out.push({from:a,to:b,score:(sameCat?2:0)+(2-kd)+(td<=8?1:0),
-        how:kd===0?"نفس المفتاح تقريبًا: ادخل مباشرة من آخر كورد في الأولى إلى أول كورد في التالية دون توقف":
+        how:kd===0?"المفتاح نفسه تقريبًا: ادخل مباشرة من آخر كورد في الأولى إلى أول كورد في التالية دون توقف":
             "المفتاحان متقاربان: اعزف كوردًا وسيطًا أو انقل مفتاح التالية "+kd+" نصف درجة لتتصل بسلاسة",
         tempo:td<=8?"الإيقاعان متقاربان جدًا":"قرّب الإيقاع تدريجيًا في آخر سطر من الأولى"});
     }
@@ -219,10 +219,10 @@ function guitarShape(chord){
   const pat=useE?{"":"022100","m":"022000","7":"020100","m7":"020000","dim":"xx1212","sus4":"022200","maj7":"021100"}[shape]
                 :{"":"x02220","m":"x02210","7":"x02020","m7":"x02010","dim":"xx1212","sus4":"x02230","maj7":"x02120"}[shape];
   if(fret===0)return pat;
-  return "باريه حنكة "+fret+" (شكل "+(useE?"E":"A")+shape+": "+pat.split("").map(d=>d==="x"?"x":String(+d+fret)).join("-")+")";
+  return "باريه عند الحنكة "+fret+" (شكل "+(useE?"E":"A")+shape+": "+pat.split("").map(d=>d==="x"?"x":String(+d+fret)).join("-")+")";
 }
 /* ===== مناسبة الترنيم وموضوعها واقتراحات المرنّم ===== */
-const MEETING_OCCASIONS=["اجتماع عبادي","اجتماع صلاة","انتعاشية","مؤتمر خدام","مؤتمر شباب","اجتماع أطفال","عشاء الرب","عرس","جنازة","رأس السنة","عيد الميلاد","عيد القيامة"];
+const MEETING_OCCASIONS=["اجتماع عبادة","اجتماع صلاة","انتعاشية","مؤتمر خدّام","مؤتمر شباب","اجتماع أطفال","عشاء الرب","عرس","جنازة","رأس السنة","عيد الميلاد","عيد القيامة"];
 const MEETING_TOPICS=["الكل","تسبيح","سجود","شكر","إيمان","توبة","تكريس","خلاص ونعمة","صلاة","فرح","سلام"];
 const NAMED_SINGERS=["نصيف صبحي","ناصف صبحي","نجيب لبيب","زياد شحادة","ساموئيل فاروق","رضا عدلي","إسحق كرمي","ليبيا شديد","فادية بزي","فاديا بزي","ماهر فايز","الحياة الأفضل","كنيسة قصر الدوبارة","روض الأغاني الروحية","بهجت عدلي","هاني نبيل","نداء الرجاء","ترانيم السماء","عيسى كعبر","غسان بطرس","منير حبيب","ستيلا عزيز"];
 const TOPIC_CATS={"تسبيح":["تسبيح وعبادة"],"سجود":["صلاة وتكريس","تسبيح وعبادة"],"شكر":["شكر وحمد"],
@@ -232,9 +232,9 @@ const TOPIC_WORDS={"تسبيح":["سبح","هللويا","مجد","رنم"],"س�
  "شكر":["شكر","حمد","كللت"],"إيمان":["ايمان","ثقة","وعد","امانة"],"توبة":["توب","اغفر","ارجع","ندم"],
  "تكريس":["كرس","سلمت","اتبعك","نذرت"],"خلاص ونعمة":["خلاص","نعمة","صليب","فداء","دم"],
  "صلاة":["صلاة","صلي","دعاء","ابانا"],"فرح":["فرح","ابتهج","هتاف","سرور"],"سلام":["سلام","راحة","طمأنينة"]};
-const OCCASION_CATS={"اجتماع عبادي":["تسبيح وعبادة","شكر وحمد","صلاة وتكريس"],
+const OCCASION_CATS={"اجتماع عبادة":["تسبيح وعبادة","شكر وحمد","صلاة وتكريس"],
  "اجتماع صلاة":["صلاة وتكريس","خلاص ونعمة"],"انتعاشية":["صلاة وتكريس","خلاص ونعمة","تسبيح وعبادة"],
- "مؤتمر خدام":["صلاة وتكريس","خلاص ونعمة"],"مؤتمر شباب":["تسبيح وعبادة","شكر وحمد"],
+ "مؤتمر خدّام":["صلاة وتكريس","خلاص ونعمة"],"مؤتمر شباب":["تسبيح وعبادة","شكر وحمد"],
  "اجتماع أطفال":["أطفال"],"عشاء الرب":["خلاص ونعمة","صلاة وتكريس"],"عرس":["شكر وحمد","مناسبات"],
  "جنازة":["خلاص ونعمة","صلاة وتكريس"],"رأس السنة":["شكر وحمد"],"عيد الميلاد":["ميلاد"],"عيد القيامة":["قيامة"]};
 function suggestHymns(list,occasion,topic,singer,chosenIds,limit){
@@ -268,7 +268,7 @@ function suggestHymns(list,occasion,topic,singer,chosenIds,limit){
 const OCCASION_FLOW={"اجتماع صلاة":{"صلاة وتكريس":1,"خلاص ونعمة":2,"تسبيح وعبادة":3,"شكر وحمد":4},
  "انتعاشية":{"تسبيح وعبادة":1,"صلاة وتكريس":2,"خلاص ونعمة":3,"شكر وحمد":4},
  "مؤتمر شباب":{"تسبيح وعبادة":1,"شكر وحمد":2,"خلاص ونعمة":3,"صلاة وتكريس":4},
- "مؤتمر خدام":{"تسبيح وعبادة":1,"خلاص ونعمة":2,"صلاة وتكريس":3,"شكر وحمد":4},
+ "مؤتمر خدّام":{"تسبيح وعبادة":1,"خلاص ونعمة":2,"صلاة وتكريس":3,"شكر وحمد":4},
  "جنازة":{"خلاص ونعمة":1,"صلاة وتكريس":2,"شكر وحمد":3,"تسبيح وعبادة":4}};
 if(typeof module!=="undefined"&&module.exports){
   module.exports={pianoNotes,guitarShape,transposeChord,transposeKey,isExcluded,suggestOrder,medleyPairs,parseLyrics,hymnPlainText,keyDistance,normAr,searchHymns,SCREENS,STARTER,LIBRARY,ALL_SEED,SOURCES,VERSES,buildLibrary,categoryFor,suggestHymns,MEETING_OCCASIONS,MEETING_TOPICS,NAMED_SINGERS};
@@ -289,7 +289,7 @@ let libraryLoaded=false;
 async function loadLibrary(){
   for(let attempt=0;attempt<2&&!libraryLoaded;attempt++){
     try{
-      const res=await fetch("library.json?v=6",{cache:"no-cache"});
+      const res=await fetch("library.json?v=7",{cache:"no-cache"});
       if(!res.ok)throw new Error("library "+res.status);
       LIBRARY=buildLibrary(await res.json());libraryLoaded=true;refreshHymns();
       setlist=setlist.filter(id=>hymns.some(h=>h.id===id));
@@ -297,7 +297,7 @@ async function loadLibrary(){
       const m=location.hash.match(/^#\/hymn\/(.+)$/);
       if(m&&hymns.some(h=>h.id===m[1]))openHymn(m[1],true);
     }catch(e){
-      if(attempt===1){const c=$("#libraryCount");if(c)c.textContent="تعذّر تحميل مكتبة الترانيم كاملة — المعروض الآن "+hymns.length+" ترنيمة محفوظة على الجهاز. تحقق من الاتصال ثم حدّث الصفحة.";}
+      if(attempt===1){const c=$("#libraryCount");if(c)c.textContent="تعذّر تحميل مكتبة الترانيم كاملة — المعروض الآن "+hymns.length+" ترنيمة محفوظة على الجهاز. تحقّق من الاتصال ثم حدّث الصفحة.";}
     }
   }
 }
@@ -365,8 +365,8 @@ function renderLibrary(){
     "<p>"+badge(h)+"</p>"+
     '<p class="meta">'+esc(h.lines[0]?h.lines[0].text:(h.occasion||""))+"</p>"+
     '<div class="row"><button class="btn primary small" data-open="'+h.id+'">افتح</button>'+
-    '<button class="btn small" data-add="'+h.id+'">'+(setlist.includes(h.id)?"✓ في مكان المرنّم":"أضف لمكان المرنّم")+"</button>"+
-    '<button class="btn small" data-fav="'+h.id+'">'+(favorites.has(h.id)?"★ مفضلة":"☆ مفضلة")+"</button></div></article>"
+    '<button class="btn small" data-add="'+h.id+'">'+(setlist.includes(h.id)?"✓ في مكان المرنّم":"أضف إلى مكان المرنّم")+"</button>"+
+    '<button class="btn small" data-fav="'+h.id+'">'+(favorites.has(h.id)?"★ مفضّلة":"☆ مفضّلة")+"</button></div></article>"
   ).join("")+(list.length>150?'<p class="muted">عُرضت أول 150 من '+list.length+' — ضيّق البحث أو التصنيف لرؤية الباقي.</p>':"")||'<p class="muted">لا نتائج. جرّب كلمة أخرى أو أضف ترنيمة.</p>';
   document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openHymn(b.dataset.open));
   document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{toggleChosen(b.dataset.add);renderLibrary();});
@@ -405,7 +405,7 @@ function renderHymn(){
    '<button class="btn" id="copyLyrics">انسخ الكلمات</button>'+
    '<button class="btn" id="copyChords">انسخ مع الكوردات</button>'+
    '<button class="btn" id="copyLink">انسخ رابط الترنيمة</button>'+
-   '<button class="btn" id="addCurrent">أضف لمكان المرنّم</button></div>'+
+   '<button class="btn" id="addCurrent">أضف إلى مكان المرنّم</button></div>'+
    "<h3>مخططات الكوردات</h3>"+diagrams(allChords)+
    '<div class="lyrics">'+(h.lines.length?h.lines.map(l=>{
      const words=l.text.split(/\s+/).filter(Boolean);
@@ -416,16 +416,16 @@ function renderHymn(){
      }).join("");
      const extra=l.chords.length>words.length?' <span class="word-unit"><span class="word-chord">'+l.chords.slice(words.length).map(c=>esc(transposeChord(c,semi))).join(" ")+'</span><span>\u00a0</span></span>':"";
      return '<div class="lyric-line">'+units+extra+"</div>";
-   }).join(""):'<p class="muted">الكلمات والكوردات الموثّقة في مصدرها المرتبط أسفلًا — افتح الرابط، أو الصقها منه في «أضف ترنيمة» لتثبيتها هنا بكورداتها فوق الكلمات.</p>')+"</div>"+
-   "<h3>التحقق من الكوردات في المصادر</h3>"+
+   }).join(""):'<p class="muted">الكلمات والكوردات الموثّقة في مصدرها المرتبط أدناه — افتح الرابط، أو الصقها منه في «أضف ترنيمة» لتثبيتها هنا بكورداتها فوق الكلمات.</p>')+"</div>"+
+   "<h3>التحقّق من الكوردات في المصادر</h3>"+
    '<div class="row">'+SOURCES.filter(x=>["zamar","praisewithus","taranim","chordat"].includes(x.id)).map(x=>
-     '<a class="btn small" target="_blank" rel="noopener" href="'+esc(x.search+encodeURIComponent(h.title))+'">تحقق في '+esc(x.name)+"</a>").join("")+
+     '<a class="btn small" target="_blank" rel="noopener" href="'+esc(x.search+encodeURIComponent(h.title))+'">تحقّق في '+esc(x.name)+"</a>").join("")+
    (h.sourceUrl?'<a class="btn small primary" target="_blank" rel="noopener" href="'+esc(h.sourceUrl)+'">'+(h.linkOnly?"افتحها في مصدرها (الكلمات والكوردات الموثّقة)":"رابط المصدر المعتمد")+"</a>":"")+"</div>"+
    '<div class="toolbar"><span class="key" dir="ltr">'+esc(h.key?transposeKey(h.key,semi):"المفتاح في المصدر")+"</span>"+
    '<button class="btn small" id="downSemi">− نصف درجة</button>'+
    '<button class="btn small" id="upSemi">+ نصف درجة</button>'+
    '<button class="btn small" id="saveKey">احفظ المفتاح المفضّل</button>'+
-   '<button class="btn small" id="scrollBtn">تمرين تلقائي</button>'+
+   '<button class="btn small" id="scrollBtn">تمرير تلقائي</button>'+
    '<label>سرعة التمرير <input id="scrollSpeed" type="range" min="1" max="10" value="3" style="width:110px"></label>'+
    '<button class="btn small" id="metroBtn">ميترونوم '+(h.tempo||80)+(h.tempo?"":" (اختياري)")+"</button></div>";
   $("#downSemi").onclick=()=>{currentSemi--;renderHymn();};
@@ -440,7 +440,7 @@ function renderHymn(){
     const u=new SpeechSynthesisUtterance(v.text+" "+v.ref);u.lang="ar-SA";speechSynthesis.cancel();speechSynthesis.speak(u);
   };
   $("#scrollBtn").onclick=e=>{
-    if(scrollTimer){stopScroll();e.target.textContent="تمرين تلقائي";}
+    if(scrollTimer){stopScroll();e.target.textContent="تمرير تلقائي";}
     else{e.target.textContent="أوقف التمرير";scrollTimer=setInterval(()=>window.scrollBy(0,+$("#scrollSpeed").value),60);}
   };
   $("#metroBtn").onclick=e=>{
@@ -471,7 +471,7 @@ function renderMeetingOptions(){
   const counts={};hymns.forEach(h=>{if(h.singer)counts[h.singer]=(counts[h.singer]||0)+1;});
   const named=NAMED_SINGERS.filter(n=>counts[n]);
   const others=Object.keys(counts).filter(n=>!NAMED_SINGERS.includes(n)).sort((a,b)=>counts[b]-counts[a]).slice(0,60);
-  sin.innerHTML='<option value="">كل المرنمين والفرق</option>'+
+  sin.innerHTML='<option value="">كل المرنّمين والفرق</option>'+
     [...named,...others].map(n=>'<option value="'+esc(n)+'">'+esc(n)+" ("+counts[n]+")</option>").join("");
   occ.value=MEETING_OCCASIONS.includes(curO)?curO:MEETING_OCCASIONS[0];
   top.value=MEETING_TOPICS.includes(curT)?curT:MEETING_TOPICS[0];
@@ -488,11 +488,11 @@ function renderSuggestions(){
     (h.singer?' • المرنّم: '+esc(h.singer):"")+"</p>"+
     "<p>"+badge(h)+"</p>"+
     (chords?'<p class="meta">الكوردات: <b dir="ltr">'+esc(chords)+"</b></p>":
-      '<p class="meta">الكوردات والمفتاح في مصدرها المرتبط، وتثبت هنا بعد لصقها منه.</p>')+
+      '<p class="meta">الكوردات والمفتاح في مصدرها المرتبط، وتُثبَّت هنا بعد لصقها منه.</p>')+
     '<div class="row"><button class="btn small primary" data-pick="'+h.id+'">اخترها</button>'+
     '<button class="btn small" data-open2="'+h.id+'">افتحها</button>'+
     (h.sourceUrl?'<a class="btn small" target="_blank" rel="noopener" href="'+esc(h.sourceUrl)+'">مصدرها</a>':"")+"</div></article>";
-  }).join(""):'<p class="muted">لا اقتراحات بهذه الخيارات بعد. جرّب موضوعًا أو مرنّمًا آخر، أو اختر بنفسك من البحث أسفلًا.</p>';
+  }).join(""):'<p class="muted">لا توجد اقتراحات بهذه الخيارات بعدُ. جرّب موضوعًا أو مرنّمًا آخر، أو اختر بنفسك من البحث أدناه.</p>';
   document.querySelectorAll("#suggestionBox [data-pick]").forEach(b=>b.onclick=()=>{toggleChosen(b.dataset.pick);renderSuggestions();renderSingerPicker();renderSetlist();renderMedley();});
   document.querySelectorAll("#suggestionBox [data-open2]").forEach(b=>b.onclick=()=>openHymn(b.dataset.open2));
 }
@@ -506,7 +506,7 @@ function renderSingerPicker(){
     return '<article class="card'+(chosen?" chosen":"")+'"><h3>'+esc(h.title)+"</h3>"+
     '<p class="meta"><span class="badge cat">'+esc(h.category)+'</span> '+keyTempo(h)+"</p>"+
     (chosen?'<p class="chosen-mark">✓ مختارة — موضعها الحالي '+(pos+1)+" من "+setlist.length+"</p>":"")+
-    '<div class="row"><button class="btn small '+(chosen?"danger":"primary")+'" data-pick="'+h.id+'">'+(chosen?"أزل من المختارة":"اخترها")+"</button>"+
+    '<div class="row"><button class="btn small '+(chosen?"danger":"primary")+'" data-pick="'+h.id+'">'+(chosen?"أزِل من المختارة":"اخترها")+"</button>"+
     '<button class="btn small" data-open2="'+h.id+'">افتحها</button></div></article>';
   }).join("")+(list.length>150?'<p class="muted">عُرضت أول 150 من '+list.length+' — ضيّق البحث لرؤية الباقي.</p>':"")||'<p class="muted">لا نتائج لهذا البحث.</p>';
   document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{toggleChosen(b.dataset.pick);renderSingerPicker();renderSetlist();renderMedley();});
@@ -522,10 +522,10 @@ function renderMedley(){
   }
   const pairs=medleyPairs(chosen);
   $("#medleyBox").innerHTML=pairs.length?
-    '<div class="medley"><p><b>يمكن ترنيم هذه بالتتالي دون توقف (ميدلي):</b></p><ul>'+
+    '<div class="medley"><p><b>يمكن ترنيم هذه على التتالي دون توقف (ميدلي):</b></p><ul>'+
     pairs.map(p=>"<li><b>"+esc(p.from.title)+" ← "+esc(p.to.title)+"</b> (مفتاح "+esc(p.from.key)+" ← "+esc(p.to.key)+"، إيقاع "+(p.from.tempo||80)+" ← "+(p.to.tempo||80)+"): "+esc(p.how)+". "+esc(p.tempo)+".</li>").join("")+
     "</ul></div>":
-    '<div class="medley"><p>لا ميدلي سلس واضح بين المتتاليات بالمفاتيح والإيقاعات الحالية. جرّب «رتّبها لي الترتيب الأفضل» أو انقل مفتاح إحداها من صفحتها.</p></div>';
+    '<div class="medley"><p>لا يوجد ميدلي سلس واضح بين المتتاليات بالمفاتيح والإيقاعات الحالية. جرّب «رتّبها لي بالترتيب الأفضل» أو انقل مفتاح إحداها من صفحتها.</p></div>';
 }
 function renderSetlist(ordered){
   const items=(ordered||setlist.map(id=>({hymn:hymns.find(h=>h.id===id),reason:""})).filter(x=>x.hymn));
@@ -535,7 +535,7 @@ function renderSetlist(ordered){
     (x.reason?'<div class="reason">'+esc(x.reason)+"</div>":"")+"</div>"+
     '<button class="btn small" data-up="'+i+'">↑</button><button class="btn small" data-down="'+i+'">↓</button>'+
     '<button class="btn small danger" data-del="'+x.hymn.id+'">احذف</button></div>'
-  ).join(""):'<p class="muted">لم تختر ترانيم بعد. اختر من الخطوة الأولى أعلاه.</p>';
+  ).join(""):'<p class="muted">لم تختر ترانيمَ بعدُ. اختر من الخطوة الأولى أعلاه.</p>';
   const move=(i,d)=>{const j=i+d;if(j<0||j>=setlist.length)return;[setlist[i],setlist[j]]=[setlist[j],setlist[i]];lastOrdered=null;save();renderSingerPicker();renderSetlist();renderMedley();};
   document.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>move(+b.dataset.up,-1));
   document.querySelectorAll("[data-down]").forEach(b=>b.onclick=()=>move(+b.dataset.down,1));
@@ -554,9 +554,9 @@ $("#copySetlistBtn").onclick=()=>{
   const chosen=setlist.map(id=>hymns.find(h=>h.id===id)).filter(Boolean);
   if(!chosen.length){toast("القائمة فارغة");return;}
   const v=VERSES[chosen[0].category]||VERSES["أخرى"];
-  copyText("ترانيم المرنّم مرتبة\n«"+v.text+"» ("+v.ref+" — فاندايك)\n\n"+
+  copyText("ترانيم المرنّم مرتّبة\n«"+v.text+"» ("+v.ref+" — فاندايك)\n\n"+
     chosen.map((h,i)=>(i+1)+". "+h.title+(h.key?" — مفتاح "+transposeKey(h.key,preferred[h.id]||0):" — "+(h.sourceUrl||""))).join("\n"),
-    "نُسخت ترانيم المرنّم مرتبة ✓");
+    "نُسخت ترانيم المرنّم مرتّبة ✓");
 };
 $("#clearSetlistBtn").onclick=()=>{setlist=[];lastOrdered=null;save();renderSingerPicker();renderSetlist();renderMedley();};
 
@@ -631,7 +631,7 @@ $("#importFile").addEventListener("change",async e=>{
     Object.assign(preferred,data.preferred||{});
     save();renderLibrary();renderSetlist();
     $("#backupMsg").textContent="اكتمل الدمج دون حذف: أُضيفت "+added+" ترنيمة جديدة ✓";
-  }catch(err){$("#backupMsg").textContent="تعذّرت قراءة الملف، تأكد أنه نسخة من هذا التطبيق.";}
+  }catch(err){$("#backupMsg").textContent="تعذّرت قراءة الملف، تأكّد أنه نسخة من هذا التطبيق.";}
 });
 
 let deferredInstall=null;
