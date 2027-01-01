@@ -209,6 +209,10 @@ function tokenSet(text){
 }
 function hymnTokens(h){
   if(!h._tok)h._tok=tokenSet(searchText(h));
+  return h;
+}
+function hymnFullTokens(h){
+  hymnTokens(h);
   if(!h._kwTok)h._kwTok=tokenSet(normAr(h.keywords||""));
   if(!h._nnames)h._nnames=singerNamesOf(h).map(normAr);
   if(h._nkw===undefined)h._nkw=normAr(h.keywords||"");
@@ -256,14 +260,27 @@ function searchHymns(list,q,cat,favIds,occasion,source){
     !(h._excluded!==undefined?h._excluded:(h._excluded=isExcluded(h.title)||!isArabicHymn(h))));
   if(!words.length)return base;
   const scored=[];
+  // مرور سريع أولًا: مطابقة نصية/كلمات بسيطة دون بناء فهارس تقريبية لكل المكتبة،
+  // حتى لا يعلّق البحث الأول على الهاتف. الفهرس التقريبي يُبنى فقط عند غياب نتيجة كاملة.
   for(const h of base){
     const text=searchText(h);
     if(words.every(w=>text.includes(w))){scored.push({h,score:words.length*3,full:true});continue;}
-    hymnTokens(h);
+    if(!h._simple){h._simple=new Set();for(const tok of text.split(/\s+/)){if(!tok)continue;
+      h._simple.add(tok);h._simple.add(tok.replace(/^وال/,""));h._simple.add(tok.replace(/^ال/,""));h._simple.add(stripAffix(tok));}}
     let score=0,matched=0;
-    for(const w of words){const sc=wordScore(w,h._tok,text);score+=sc;if(sc>0)matched++;}
+    for(const w of words){const sc=h._simple.has(w)||h._simple.has(stripAffix(w))?3:
+      (DIALECT[w]||[]).some(syn=>h._simple.has(syn)||text.includes(syn))?2:text.includes(w)?2:0;
+      score+=sc;if(sc>0)matched++;}
     if(matched===words.length)scored.push({h,score,full:true});
-    else if(words.length>=4&&matched>=Math.max(3,Math.ceil(words.length*2/3)))scored.push({h,score,full:false});
+  }
+  if(!scored.length){
+    for(const h of base){
+      const text=searchText(h);hymnTokens(h);
+      let score=0,matched=0;
+      for(const w of words){const sc=wordScore(w,h._tok,text);score+=sc;if(sc>0)matched++;}
+      if(matched===words.length)scored.push({h,score,full:true});
+      else if(words.length>=4&&matched>=Math.max(3,Math.ceil(words.length*2/3)))scored.push({h,score,full:false});
+    }
   }
   const full=scored.filter(x=>x.full);
   const use=full.length?full:scored;
@@ -271,13 +288,13 @@ function searchHymns(list,q,cat,favIds,occasion,source){
 }
 const SCREENS=["home","library","hymn","singer","verses","sources","add","backup","offline"];
 /* بيانات العمل دون إنترنت: المكتبة وملفات التطبيق والأيقونات (الأحجام تقريبية لشريط التقدّم) */
-const OFFLINE_CACHE="hymn-player-v15";
+const OFFLINE_CACHE="hymn-player-v16";
 const OFFLINE_ASSETS=[
  {url:"./",label:"صفحة التطبيق",size:23000},
  {url:"index.html",label:"صفحة التطبيق",size:23000},
- {url:"styles.css?v=15",label:"تنسيق التطبيق",size:9000},
- {url:"app.js?v=15",label:"برمجة التطبيق",size:91000},
- {url:"library.json?v=15",label:"مكتبة الترانيم",size:1127266},
+ {url:"styles.css?v=16",label:"تنسيق التطبيق",size:9000},
+ {url:"app.js?v=16",label:"برمجة التطبيق",size:91000},
+ {url:"library.json?v=16",label:"مكتبة الترانيم",size:1127266},
  {url:"manifest.webmanifest",label:"بيانات التثبيت",size:700},
  {url:"icons/icon-192.png",label:"أيقونة التطبيق",size:20390},
  {url:"icons/icon-512.png",label:"شعار التطبيق",size:110415},
@@ -433,7 +450,7 @@ function suggestHymns(list,occasion,topic,singer,chosenIds,limit){
   const nsinger=normAr(singer||"");
   const scored=[];
   for(const h of list||[]){
-    hymnTokens(h);
+    hymnFullTokens(h);
     if(chosen.has(h.id)||h._excluded)continue;
     const nnames=h._nnames;
     const singerExact=!!nsinger&&nnames.includes(nsinger);
@@ -505,13 +522,13 @@ let libraryLoaded=false;
 async function loadLibrary(){
   for(let attempt=0;attempt<2&&!libraryLoaded;attempt++){
     try{
-      const res=await fetch("library.json?v=15",{cache:"no-cache"});
+      const ctl=("AbortController" in window)?new AbortController():null;const to=ctl?setTimeout(()=>ctl.abort(),15000):null;let res;try{res=await fetch("library.json?v=16",{cache:"no-cache",signal:ctl?ctl.signal:undefined});}finally{if(to)clearTimeout(to);}
       if(!res.ok)throw new Error("library "+res.status);
       LIBRARY=buildLibrary(await res.json());libraryLoaded=true;refreshHymns();
       setlist=setlist.filter(id=>hymns.some(h=>h.id===id));
       renderLibrary();renderSources();renderMeetingOptions();
-      routeFromLocation(true);
-      let wi=0;const warm=()=>{const end=Math.min(hymns.length,wi+2500);for(;wi<end;wi++)hymnTokens(hymns[wi]);if(wi<hymns.length)setTimeout(warm,0);};
+      if(pendingHymnId&&hymns.some(h=>h.id===pendingHymnId)){const pid=pendingHymnId;pendingHymnId=null;navigate("hymn",{hymnId:pid,from:"library",replace:true});}else routeFromLocation(true);
+      let wi=0;const warm=()=>{const end=Math.min(hymns.length,wi+800);for(;wi<end;wi++)searchText(hymns[wi]);if(wi<hymns.length)setTimeout(warm,0);};
       setTimeout(warm,0);
     }catch(e){
       if(attempt===1){const c=$("#libraryCount");if(c)c.textContent="تعذّر تحميل مكتبة الترانيم كاملة — المعروض الآن "+hymns.length+" ترنيمة محفوظة على الجهاز. تحقّق من الاتصال ثم حدّث الصفحة.";}
@@ -673,7 +690,7 @@ function renderLibrary(){
   box.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{toggleChosen(b.dataset.add);renderLibrary();});
   box.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{favorites.has(b.dataset.fav)?favorites.delete(b.dataset.fav):favorites.add(b.dataset.fav);save();renderLibrary();});
 }
-["searchInput","categoryFilter","sourceFilter","favOnly"].forEach(id=>$("#"+id).addEventListener("input",renderLibrary));
+let libSearchTimer=null;["searchInput","categoryFilter","sourceFilter","favOnly"].forEach(id=>$("#"+id).addEventListener("input",()=>{clearTimeout(libSearchTimer);libSearchTimer=setTimeout(renderLibrary,180);}));
 
 function diagrams(chords){
   const uniq=[...new Set(chords)];
@@ -726,9 +743,10 @@ function renderHymn(){
    '<button class="btn small" id="saveKey">احفظ المفتاح المفضّل</button>'+
    '<button class="btn small" id="scrollBtn">تمرير تلقائي</button>'+
    '<label>سرعة التمرير <input id="scrollSpeed" type="range" min="1" max="10" value="3" style="width:110px"></label>'+
+   '<label>سرعة الميترونوم <input id="metroSpeed" type="range" min="40" max="180" value="'+(h.tempo||80)+'" style="width:110px"> <b id="metroSpeedVal">'+(h.tempo||80)+'</b></label>'+
    '<button class="btn small" id="metroBtn">ميترونوم '+(h.tempo||80)+(h.tempo?"":" (اختياري)")+"</button></div>";
-  $("#downSemi").onclick=()=>{currentSemi--;renderHymn();};
-  $("#upSemi").onclick=()=>{currentSemi++;renderHymn();};
+  $("#downSemi").onclick=()=>{currentSemi=Math.max(-11,currentSemi-1);renderHymn();};
+  $("#upSemi").onclick=()=>{currentSemi=Math.min(11,currentSemi+1);renderHymn();};
   $("#saveKey").onclick=()=>{preferred[h.id]=currentSemi;save();toast("حُفظ المفتاح المفضّل ✓");};
   $("#copyLyrics").onclick=()=>copyText(hymnPlainText(h,semi,false),"نُسخت الكلمات ✓");
   $("#copyChords").onclick=()=>copyText(hymnPlainText(h,semi,true),"نُسخت مع الكوردات ✓");
@@ -742,15 +760,18 @@ function renderHymn(){
     if(scrollTimer){stopScroll();e.target.textContent="تمرير تلقائي";}
     else{e.target.textContent="أوقف التمرير";scrollTimer=setInterval(()=>window.scrollBy(0,+$("#scrollSpeed").value),60);}
   };
+  $("#metroSpeed").addEventListener("input",e=>{$("#metroSpeedVal").textContent=e.target.value;
+    if(metroTimer){stopMetro();startMetro(+e.target.value);}});
   $("#metroBtn").onclick=e=>{
-    if(metroTimer){stopMetro();e.target.textContent="ميترونوم "+(h.tempo||80);}
-    else{e.target.textContent="أوقف الميترونوم";startMetro(h.tempo||80);}
+    if(metroTimer){stopMetro();e.target.textContent="ميترونوم "+$("#metroSpeed").value;}
+    else{e.target.textContent="أوقف الميترونوم";startMetro(+$("#metroSpeed").value);}
   };
 }
 function stopScroll(){if(scrollTimer){clearInterval(scrollTimer);scrollTimer=null;}}
 function stopMetro(){if(metroTimer){clearInterval(metroTimer);metroTimer=null;}}
 function startMetro(bpm){
-  audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();
+  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();}catch(e){toast("الصوت غير متاح على هذا الجهاز");return;}
+  if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
   const tick=()=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.25,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.09);o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.1);};
   tick();metroTimer=setInterval(tick,60000/bpm);
 }
@@ -847,7 +868,7 @@ function renderSingerPicker(){
   picker.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{toggleChosen(b.dataset.pick);renderSuggestions();renderSingerPicker();renderSetlist();renderMedley();});
   picker.querySelectorAll("[data-open2]").forEach(b=>b.onclick=()=>openHymn(b.dataset.open2));
 }
-$("#singerSearchInput").addEventListener("input",renderSingerPicker);
+let singerSearchTimer=null;$("#singerSearchInput").addEventListener("input",()=>{clearTimeout(singerSearchTimer);singerSearchTimer=setTimeout(renderSingerPicker,180);});
 function chosenHymns(){return setlist.map(id=>hymns.find(h=>h.id===id)).filter(Boolean);}
 function renderMedley(){
   const chosen=chosenHymns();
